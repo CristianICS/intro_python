@@ -40,7 +40,8 @@ book:
     - part: "Datos vectoriales [M2]"
       chapters:
         - chapters/06_vectors.qmd
-        - chapters/07_vectors_operations.qmd
+        - chapters/07_vectors_dissolve.qmd
+        - chapters/08_vectors_spatial_rel.qmd
 
   # appendices:
     # - appendix-a.qmd

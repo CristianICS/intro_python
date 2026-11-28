@@ -1,8 +1,8 @@
-# Operaciones con datos vectoriales
+# Operaciones: *Dissolve* {#sec-dissolve}
 
 En el @sec-vectors se ha introducido el módulo de `geopandas`. Se aprendió a cargar una capa y a utilizar varios métodos y atributos de los objetos `GeoDataFrame` para explorar los archivos vectoriales.
 
-La mayoría de los métodos de GeoPandas que se vieron en la sección anterior (como `GeoDataFrame.head()`) están disponibles también en [Pandas](https://pandas.pydata.org/), una librería que permite trabajar con tablas (archivos csv y excel). En esta sección se van a utilizar métodos propios de GeoPandas para realizar diferentes operaciones espaciales.
+La mayoría de los métodos de GeoPandas que se vieron en la sección anterior (como `GeoDataFrame.head()`) están disponibles también en [Pandas](https://pandas.pydata.org/), una librería que permite trabajar con tablas (archivos csv y excel). En esta sección se van a utilizar métodos propios de GeoPandas para realizar la operación espacial *dissolve* (disolución).
 
 ## Modo de trabajo
 
@@ -53,9 +53,9 @@ En el panel de *Outline* se puede comprobar que hay funciones que empiezan con u
 
 Las funciones permiten filtrar los datos y descargar solamente los vectores que pertenecen a España, ya sea con un atributo o con su área (*bounding box* o BBOX).
 
-## Disolución
+## Programa
 
-En esta sección se utilizan la capa de provincias de Natural Earth para unir o disolver los polígonos en función de su atributo "Comunidad Autónoma". Se utiliza el programa `geopandas_dissolve.py`, dentro de la carpeta `python`.
+La operación se aplica mediante el programa `geopandas_dissolve.py`, dentro de la carpeta `python`. Se utiliza la capa de provincias de Natural Earth para unir o disolver los polígonos en función de su atributo "Comunidad Autónoma". 
 
 Al abrirlo, vuelven a verse los mismos elementos que en el código de la sección anterior:
 
@@ -109,7 +109,7 @@ Las rutas no coinciden, y es que `Path.cwd()` (o el equivalente `getwd()` en R) 
 Se cambian las constantes `DATA_DIR` y `OUT_DIR` para que apunten a las siguientes rutas utilizando el atributo `parent` de `Path`:
 
 - `DATA_DIR` = `.../<carpeta_curso>/data`
-- `OUT_DIR` = `.../<carpeta_curso>/python`
+- `OUT_DIR` = `.../<carpeta_curso>/python/outputs`
 
 Se recomienda probar las rutas dentro del modo Pdb antes de escribir el resultado final.
 :::
@@ -122,7 +122,7 @@ La primera, `OUT_DIR.mkdir(exist_ok=True)`, crea la carpeta guardada en `OUT_DIR
 
 ![Documentación del método `mkdir()` en VSCodium.](../images/book/mkdir_method_help.png){#fig-mkdir-help}
 
-La ventana muestra los parámetros del método junto a su valor por defecto. El parámetro `exist_ok` vale `False`, lo que significa que el método devuelve un error si la carpeta ya existe. Con `exist_ok=True`, el programa continúa sin errores en ese caso. Es lo que ocurre en este ejemplo, ya que `OUT_DIR` apunta a la carpeta `python`, que ya existe.
+La ventana muestra los parámetros del método junto a su valor por defecto. El parámetro `exist_ok` vale `False`, lo que significa que el método devuelve un error si la carpeta ya existe. Con `exist_ok=True`, el programa continúa sin errores en ese caso. Es lo que ocurre en este ejemplo a partir de la segunda ejecución: la primera vez se crea la carpeta `outputs` dentro de `python`, y en las siguientes ya existe.
 
 La segunda instrucción, `load_provinces(DATA_DIR)`, utiliza una de las funciones del módulo `geopandas_download_data.py` (ver la @sec-download-data). Recibe la carpeta donde se guardan los datos y devuelve la capa de provincias de España. La primera vez que se ejecuta, la consola muestra el mensaje `Downloading 'provincias' (first run only)...` y se crea el archivo `provincias.gpkg` dentro de `DATA_DIR`. En las siguientes ejecuciones, la capa se lee directamente desde ese archivo, sin necesidad de conexión a internet.
 
@@ -336,6 +336,3 @@ ccaa.to_file(out_fp, layer="ccaa")
 El método `to_file()` ya se utilizó en el @sec-vectors. Como en el ejemplo con GeoJSON, no se indica el formato, ya que GeoPandas lo deduce a partir de la extensión del archivo (`.gpkg`). El parámetro `layer` permite guardar varias capas dentro del mismo archivo. Si el programa se ejecuta de nuevo, las capas se sobrescriben.
 
 El archivo `spain_gis.gpkg` puede abrirse en QGIS para comprobar que contiene las capas `provincias` y `ccaa`, ambas en `EPSG:25830`. Para eliminar alguna de ellas, puede utilizarse la función `remove()` vista en la @sec-remove-layer.
-
-
-

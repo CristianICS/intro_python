@@ -1,0 +1,288 @@
+# Operaciones: relaciones espaciales {#sec-spatial-rel}
+
+En el @sec-dissolve se trabajó con una sola capa, la de provincias, para obtener las comunidades autónomas mediante la operación *dissolve*. En esta sección se combinan varias capas para estudiar las **relaciones espaciales** entre ellas: qué ciudades se encuentran dentro de cada provincia, cuáles están cerca de un río o a qué distancia se sitúan de un punto concreto.
+
+Se mantiene el mismo modo de trabajo del @sec-dissolve: el programa incluye llamadas a `breakpoint()`, que inician el modo Pdb, y a `sys.exit()`, que terminan la ejecución sin entrar en él. Los datos también proceden de Natural Earth y se descargan con el módulo `geopandas_download_data.py` (ver la @sec-download-data). Además de `load_provinces()`, se utilizan dos nuevas funciones del módulo:
+
+- `load_cities()`: devuelve la capa de ciudades (puntos) de España y la guarda como `ciudades.gpkg`.
+- `load_rivers()`: devuelve la capa de ríos (líneas) del entorno de España y la guarda como `rios.gpkg`.
+
+## Programa
+
+Las operaciones se aplican mediante el programa `geopandas_spatial_relationships.py`, dentro de la carpeta `python`. Al abrirlo, se reconocen los elementos del programa anterior: el *docstring*, los tres bloques de importaciones y las constantes. Hay, sin embargo, tres diferencias:
+
+1. Las rutas ya están corregidas. `ROOT` guarda la carpeta del curso (`Path(__file__).parent.parent`), por lo que no es necesario modificarlas.
+2. Las llamadas a `breakpoint()` y a `sys.exit()` están **comentadas**. Para utilizarlas, se descomenta cada una con `Ctrl + Ç` en el momento indicado y se vuelve a comentar al terminar la explicación.
+3. Casi todo el código se encuentra dentro de una función llamada `main()`.
+
+### La función `main()` y la variable `__name__`
+
+En el cuaderno [09_classes_oop.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/09_classes_oop.ipynb), en la sección *Módulos propios*, se vio que al importar un módulo **Python ejecuta el módulo completo**. Esto no supone un problema en `geopandas_download_data.py`, que solo contiene constantes y definiciones de funciones. Pero si otro programa importara `geopandas_dissolve.py`, por ejemplo para reutilizar alguna de sus variables, se ejecutarían todas sus instrucciones: se descargarían los datos, se crearía el mapa y se exportarían las capas.
+
+Para evitarlo, se sigue una convención recogida en la [documentación oficial de Python](https://docs.python.org/3/library/__main__.html):
+
+1. Las instrucciones del programa se agrupan dentro de una función, llamada por convención `main()` (*principal*). Al definir una función, su código no se ejecuta hasta que se llama (ver [07_functions.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/07_functions.ipynb)).
+2. Al final del archivo, se llama a la función solo si el archivo se ejecuta directamente:
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+`__name__` es una variable especial que Python crea en cada módulo, igual que `__file__` (ver el @sec-dissolve). Como el método `__init__()` o el atributo `__class__.__name__` del cuaderno 09, su nombre empieza y termina con doble guion bajo, la marca de los nombres que Python utiliza internamente. Su valor depende de cómo se utilice el archivo:
+
+- Si se ejecuta directamente (con el botón *Run* de VSCodium o con `python geopandas_spatial_relationships.py`), vale `"__main__"`.
+- Si se importa desde otro programa, vale el nombre del módulo. Por ejemplo, dentro de `geopandas_download_data.py` vale `"geopandas_download_data"`.
+
+Por lo tanto, la condición `__name__ == "__main__"` es `True` solo cuando se ejecuta el archivo, y `main()` no se llama al importarlo. Las funciones y constantes del módulo quedan disponibles igualmente para otros programas.
+
+Esta estructura no forma parte de la [PEP 8](https://peps.python.org/pep-0008/), pero es compatible con sus recomendaciones: las importaciones (ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb)) y las constantes quedan al inicio del archivo, fuera de cualquier función, y las instrucciones del programa se separan de las definiciones.
+
+::: {.callout-note}
+
+Todas las líneas que forman parte de `main()` están sangradas con cuatro espacios. Las variables creadas dentro de la función (`cities`, `rivers`...) son **locales**: solo existen mientras se ejecuta `main()`. Las constantes, en cambio, se definen fuera de la función y pueden utilizarse en todo el módulo. En el modo Pdb pueden consultarse ambas.
+
+:::
+
+Para comprobar el valor de `__name__`, se descomenta la primera llamada a `breakpoint()` (línea 30) y se ejecuta el programa. Después, se escribe en el modo Pdb:
+
+```python
+__name__
+```
+
+La consola devuelve `'__main__'`, ya que el archivo se está ejecutando directamente.
+
+### Preparar las provincias
+
+En el mismo modo Pdb, se revisa la primera instrucción de `main()`. Crea la carpeta de salida con `mkdir()`, como en el @sec-dissolve. Después, prepara la capa de provincias:
+
+```python
+esp_provinces = (
+    load_provinces(DATA_DIR)[["name", "region", "geometry"]]
+    .rename(columns={"name": "provincia", "region": "ccaa"})
+    .cx[-10:5, 35:44]
+    .to_crs(CRS_UTM30)
+)
+```
+
+Son las mismas operaciones del @sec-dissolve (seleccionar columnas, renombrarlas, aplicar el filtro espacial y reproyectar), pero **encadenadas**: cada método se aplica sobre el resultado del anterior, sin guardar los pasos intermedios en variables. Los paréntesis exteriores permiten dividir la instrucción en varias líneas para que sea más legible, como recomienda la PEP 8 para las líneas largas.
+
+Se comprueba el resultado en el modo Pdb:
+
+```python
+esp_provinces.head()
+esp_provinces.crs
+```
+
+Una vez revisado, se vuelve a comentar la llamada a `breakpoint()`.
+
+### Cargar las ciudades y los ríos
+
+Se descomenta la segunda llamada a `breakpoint()` y se ejecuta el programa. La primera vez, la consola muestra los mensajes de descarga de las capas `ciudades` y `rios`.
+
+Las dos capas se reproyectan con `to_crs(esp_provinces.crs)`. En lugar de escribir de nuevo `CRS_UTM30`, se utiliza el CRS de las provincias. Así se garantiza que todas las capas compartan el mismo sistema de coordenadas, un **requisito** de las operaciones de esta sección: para saber si un punto está dentro de un polígono o calcular la distancia entre dos geometrías, sus coordenadas deben expresarse en el mismo sistema y en las mismas unidades.
+
+Se comprueba en el modo Pdb:
+
+```python
+cities.crs == esp_provinces.crs
+rivers.crs == esp_provinces.crs
+cities.geom_type.value_counts()
+rivers.geom_type.value_counts()
+```
+
+Las dos primeras líneas devuelven `True`. Las dos siguientes muestran que `cities` contiene puntos (`Point`) y `rivers`, líneas (`LineString` o `MultiLineString`).
+
+### Recortar los ríos
+
+Se descomenta la tercera llamada a `breakpoint()` y se ejecuta el programa. La capa de ríos se descargó con un rectángulo (*bounding box*) alrededor de España, por lo que incluye tramos de Francia, Portugal y Marruecos. Para quedarse solo con la parte española, se recorta con el contorno del país:
+
+```python
+spain_outline = esp_provinces.union_all()
+rivers_es = gpd.clip(rivers, spain_outline)
+```
+
+- `union_all()` une todas las geometrías de la capa en una sola, el contorno de España.
+- `gpd.clip()` recorta la primera capa (`rivers`) con la geometría indicada en segundo lugar, llamada **máscara**. Equivale a la herramienta *Cortar* (*Clip*) de un SIG de escritorio.
+
+A diferencia de `cx` (ver el @sec-dissolve), que conservaba las geometrías completas, `clip()` **corta** las líneas por el límite de la máscara. Se compara el número de ríos antes y después del recorte:
+
+```python
+rivers.shape
+rivers_es.shape
+```
+
+### Diferencias entre `union_all()` y `dissolve()`
+
+En el @sec-dissolve se utilizó `dissolve()` para unir las provincias de cada comunidad. ¿Por qué ahora se usa `union_all()`? Ambos métodos unen geometrías, pero devuelven objetos distintos. Se comprueba en el mismo modo Pdb:
+
+```python
+type(spain_outline)
+type(esp_provinces.dissolve())
+```
+
+| | `union_all()` | `dissolve()` |
+|---|---|---|
+| Resultado | Una sola geometría de Shapely (`Polygon` o `MultiPolygon`) | Un `GeoDataFrame` |
+| Atributos | Se pierden | Se conservan y pueden agregarse con `aggfunc` |
+| CRS | No lo guarda | Se mantiene el de la capa original |
+| Agrupación | Une todas las geometrías | Une todas o, con `by`, por grupos |
+| Uso en este programa | Máscara de `clip()` y unión de áreas de influencia | Mapas con `plot()` |
+
+En resumen, `union_all()` se usa cuando solo interesa la forma resultante, por ejemplo como máscara o para comprobar si otras geometrías la intersecan. `dissolve()` se usa cuando el resultado debe seguir siendo una capa, con su tabla de atributos y su CRS. Las geometrías de Shapely ya aparecieron en la @sec-geometries.
+
+### Comparar el antes y el después
+
+Se descomentan las líneas `plt.show()` y `sys.exit()` (líneas 59 y 60) y se ejecuta el programa. Se abre una ventana con dos mapas: los ríos originales a la izquierda y los recortados a la derecha.
+
+- `fig, axs = plt.subplots(1, 2)` crea una figura con una fila y dos columnas de áreas de dibujo. En el @sec-dissolve, `plt.subplots()` devolvía un solo `ax`; ahora `axs` contiene dos, a los que se accede por su posición, igual que en una lista: `axs[0]` y `axs[1]`.
+- `esp_limits = esp_provinces.dissolve()` une todas las provincias sin agrupar. Se utiliza `dissolve()` porque el resultado tiene que dibujarse con `plot()`, un método de los `GeoDataFrame` que no tienen las geometrías de Shapely.
+- `create_subplot()` es una función definida **dentro** de `main()`. Agrupa las instrucciones que dibujan cada mapa, de forma que se escriben una sola vez y se llaman dos veces con datos distintos. Como se define dentro de `main()`, solo puede utilizarse allí.
+- `ax.set_xticks([])` y `ax.set_yticks([])` eliminan las marcas de coordenadas de los ejes, al recibir una lista vacía.
+
+Una vez cerrada la ventana, el programa termina. Se vuelven a comentar las dos líneas antes de seguir.
+
+### Unión espacial: ciudades en provincias
+
+Se descomenta la cuarta llamada a `breakpoint()` y se ejecuta el programa. La siguiente instrucción añade a cada ciudad los atributos de la provincia en la que se encuentra:
+
+```python
+cities = gpd.sjoin(cities, esp_provinces, how="inner", predicate="within")
+cities = cities.drop(columns="index_right")
+```
+
+`sjoin()` (de *spatial join*) es la **unión espacial**, el equivalente a *Unir atributos por localización* en un SIG de escritorio. Une dos tablas a partir de la posición de sus geometrías, en lugar de a partir de una columna común. Sus parámetros son:
+
+- Las dos capas: la primera (`cities`) conserva sus geometrías y recibe las columnas de la segunda (`esp_provinces`).
+- `predicate`: relación espacial que debe cumplirse. Con `"within"`, cada ciudad se une a la provincia que la contiene. Otras opciones son `"intersects"` (se tocan o se solapan) o `"contains"` (contiene).
+- `how`: qué filas se conservan. Con `"inner"`, solo las ciudades que cumplen la relación. Las ciudades de las Islas Canarias se descartan, ya que la capa de provincias no las incluye desde el filtro con `cx`. Con `"left"` se conservarían todas, con valores vacíos en las columnas de la provincia.
+
+`sjoin()` añade también la columna `index_right`, con el índice de la provincia unida. Como no se necesita, se elimina con el método `drop()`.
+
+A continuación, se resume la información por comunidad autónoma:
+
+```python
+summary = (
+    cities.groupby("ccaa")
+    .agg(n_ciudades=("name", "count"), pob_total=("pop_max", "sum"))
+    .sort_values("pob_total", ascending=False)
+)
+```
+
+- `groupby("ccaa")` agrupa las filas con el mismo valor en la columna `ccaa`.
+- `agg()` calcula un valor por grupo. Cada parámetro crea una columna nueva: su nombre (`n_ciudades`) y, entre paréntesis, la columna de origen y la operación (`("name", "count")`). Así, `n_ciudades` cuenta las ciudades y `pob_total` suma su población máxima (`pop_max`).
+- `sort_values()` ordena el resultado de mayor a menor población, como en el @sec-dissolve.
+
+La agregación es similar a la de `dissolve()` con `aggfunc`, pero no une geometrías. Se comprueba en el modo Pdb:
+
+```python
+type(summary)
+cities[["name", "provincia", "ccaa"]].head()
+```
+
+`summary` es un `DataFrame` de Pandas, una tabla sin información espacial. `cities`, en cambio, sigue siendo un `GeoDataFrame` con puntos, que ahora incluye las columnas `provincia` y `ccaa`.
+
+### Área de influencia: ciudades cerca del Ebro
+
+Se descomenta la quinta llamada a `breakpoint()` y se ejecuta el programa. El objetivo es seleccionar las ciudades situadas a menos de 10 km del río Ebro.
+
+```python
+ebro = rivers_es[rivers_es["rio"].str.contains("Ebro", na=False)]
+ebro_buffer = ebro.buffer(10_000).union_all()
+cities_ebro = cities[cities.intersects(ebro_buffer)]
+```
+
+1. Se seleccionan los tramos del Ebro. `str.contains("Ebro")` devuelve `True` en las filas cuyo nombre contiene el texto `"Ebro"`. Algunos ríos no tienen nombre (valor vacío); con `na=False`, esas filas se consideran `False`. La selección con `[]` a partir de valores `True` y `False` se vio en la @sec-filter-tables.
+2. `buffer(10_000)` crea un **área de influencia** de 10 000 metros alrededor de cada tramo. La distancia se expresa en las unidades del CRS, metros en `EPSG:25830`. Por eso es importante haber reproyectado las capas antes: en `EPSG:4326` la distancia se interpretaría en grados. El guion bajo de `10_000` solo sirve para facilitar la lectura del número; Python lo interpreta igual que `10000`.
+3. `union_all()` une las áreas de los distintos tramos en una sola geometría.
+4. `cities.intersects(ebro_buffer)` devuelve `True` en las ciudades que intersecan con el área de influencia, que se seleccionan con `[]`.
+
+Se comprueba en el modo Pdb:
+
+```python
+ebro
+type(ebro_buffer)
+cities_ebro.shape
+```
+
+La tabla impresa por el programa debería incluir ciudades atravesadas por el Ebro, como Logroño o Zaragoza. Si aparece una tabla vacía, conviene revisar que las capas estén en el mismo CRS.
+
+### Distancia a Madrid
+
+Se descomenta la sexta llamada a `breakpoint()` y se ejecuta el programa. Se calcula la distancia de cada ciudad a Madrid:
+
+```python
+madrid = cities.loc[cities["name"] == "Madrid", "geometry"].iloc[0]
+cities["dist_madrid_km"] = (cities.distance(madrid) / 1000).round(1)
+```
+
+- `loc[filas, columnas]` selecciona a la vez las filas que cumplen una condición (la ciudad llamada `"Madrid"`) y una columna (`"geometry"`). Devuelve una `Series` con una sola fila.
+- `iloc[0]` selecciona el primer elemento **por su posición**, en este caso el punto de Madrid como geometría de Shapely.
+- `cities.distance(madrid)` calcula la distancia, en metros, desde cada ciudad hasta el punto de Madrid. Al dividir entre 1000 se obtienen kilómetros, y `round(1)` redondea el resultado a un decimal.
+
+Se comprueba en el modo Pdb:
+
+```python
+type(madrid)
+cities[["name", "dist_madrid_km"]].head()
+```
+
+La tabla impresa por el programa muestra las cinco ciudades más alejadas de Madrid. Como sirve de comprobación, la propia ciudad de Madrid debería tener una distancia de `0.0`.
+
+### Unión por proximidad: el río más cercano
+
+Se descomenta la séptima llamada a `breakpoint()` y se ejecuta el programa. Se busca el río más cercano a cada ciudad:
+
+```python
+cities = gpd.sjoin_nearest(cities, rivers_es, how="left",
+                           distance_col="dist_rio_m")
+cities = cities.drop(columns="index_right")
+```
+
+`sjoin_nearest()` funciona como `sjoin()`, pero en lugar de una relación espacial une cada ciudad con la geometría **más próxima** de la segunda capa. Con `how="left"` se conservan todas las ciudades, y `distance_col` crea una columna con la distancia hasta el río unido, en metros.
+
+Si dos ríos están exactamente a la misma distancia de una ciudad (por ejemplo, en una confluencia), la ciudad aparece repetida, una vez por cada río. Las filas repetidas comparten el mismo índice, ya que `sjoin_nearest()` mantiene el de la capa `cities`. Para conservar solo la primera:
+
+```python
+cities = cities[~cities.index.duplicated(keep="first")]
+```
+
+- `cities.index.duplicated(keep="first")` devuelve `True` en los índices que ya han aparecido antes, es decir, en las repeticiones.
+- El operador `~` invierte los valores: `True` pasa a `False` y viceversa. De esta forma, se seleccionan las filas que **no** son repeticiones.
+
+Se comprueba en el modo Pdb:
+
+```python
+cities.index.is_unique
+cities[["name", "rio", "dist_rio_m"]].head()
+```
+
+La primera línea devuelve `True` si ya no hay índices repetidos.
+
+### Mapa final
+
+Se vuelve a comentar la última llamada a `breakpoint()` y se ejecuta el programa. Al no haber más interrupciones, se crea el mapa y se exportan las capas.
+
+El mapa superpone varias capas sobre el mismo `ax`, en el orden en que se dibujan:
+
+- `esp_provinces.plot(...)` dibuja los límites provinciales como mapa base. Con `facecolor="none"` los polígonos no tienen relleno, y `edgecolor` y `linewidth` definen el color y el grosor del borde.
+- `ebro_buffer` es una geometría de Shapely, por lo que no tiene el método `plot()` (ver la tabla de la sección *Diferencias entre `union_all()` y `dissolve()`*). Se convierte en una `GeoSeries`, una columna de geometrías con su CRS, con `gpd.GeoSeries([ebro_buffer], crs=esp_provinces.crs)`. Las geometrías se incluyen dentro de una lista. El parámetro `alpha=0.6` aplica una transparencia del 40 %.
+- Encima se dibujan los ríos, todas las ciudades en gris y las ciudades cercanas al Ebro en rojo y con un tamaño mayor (`markersize`).
+
+Por último, se añade el título, se ocultan los ejes y se muestra el mapa con `plt.show()`.
+
+### Exportar a GeoPackage
+
+Una vez cerrada la ventana del mapa, el programa guarda dos nuevas capas en el archivo `spain_gis.gpkg`:
+
+```python
+out_fp = OUT_DIR / "spain_gis.gpkg"
+rivers_es.to_file(out_fp, layer="rivers")
+cities.to_file(out_fp, layer="cities")
+```
+
+El método `to_file()` se utiliza igual que en el @sec-dissolve. `OUT_DIR` apunta a la misma carpeta que en ese capítulo, `python/outputs`, por lo que el archivo ya contiene las capas `provincias` y `ccaa`. Estas capas se conservan, ya que `to_file()` solo sobrescribe la capa indicada en `layer`.
+
+El texto `\n` del último `print()` representa un salto de línea, de forma similar a `\t` (ver el @sec-dissolve).
+
+Se abre el archivo en QGIS para comprobar las capas. La capa `cities` incluye las columnas creadas durante el programa: `provincia`, `ccaa`, `dist_madrid_km`, `rio` y `dist_rio_m`.
