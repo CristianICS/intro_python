@@ -1,6 +1,6 @@
 # Primeros pasos {#sec-first-steps}
 
-Tras la instalación descrita en la @sec-installation, ya puede crearse un entorno virtual con Python y las herramientas necesarias para el curso. Los comandos siguientes se ejecutan en PowerShell.
+Tras la instalación descrita en el @sec-installation, ya puede crearse un entorno virtual con Python y las herramientas necesarias para el curso. Los comandos siguientes se ejecutan en PowerShell.
 
 ## Crear un entorno de trabajo {#sec-install-env}
 

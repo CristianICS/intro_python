@@ -1,4 +1,4 @@
-# Datos vectoriales {#sec-vectors}
+# Introducción {#sec-vectors}
 
 Los **datos vectoriales** representan entidades geográficas mediante geometrías (puntos, líneas o polígonos) asociadas a una tabla de atributos. Este capítulo aplica el flujo de trabajo con programas `.py` descrito en el @sec-scripting a este tipo de datos.
 
@@ -27,6 +27,12 @@ Antes de comenzar, se crea un nuevo archivo dentro de la carpeta `./python` con 
 La librería GeoPandas permite leer los archivos soportados por el programa de código abierto [GDAL/OGR](https://gdal.org/en/stable/drivers/vector/index.html). Entre ellos, [las bases de datos de ESRI](https://gdal.org/en/stable/drivers/vector/filegdb.html) (FileGDB).
 
 Antes de leer la base de datos, se descomprime el archivo `data/parque_agua_v2.gdb.zip`. En el explorador de archivos de Windows, se hace clic derecho sobre él, se selecciona *Extraer todo...* y se indica como destino la carpeta `data`. Windows propone por defecto la ruta `data\parque_agua_v2.gdb`, por lo que se borra la última parte para no crear una carpeta dentro de otra con el mismo nombre. El resultado debe ser la carpeta `data\parque_agua_v2.gdb`.
+
+Otra opción para descomprimir la base de datos es utilizar la terminal de PowerShell. Se utiliza el siguiente código desde una terminal **ejecutada desde la carpeta del curso**, es decir, donde aparezca su ruta a la izquierda de la nueva línea en la consola:
+
+```powershell
+tar -xf ./data/parque_agua_v2.gdb.zip -C ./data
+```
 
 Una base de datos de ESRI no es un único archivo, sino una **carpeta** que contiene varios archivos internos (con extensiones como `.gdbtable`). Por ese motivo, la ruta utilizada en el código apunta a la carpeta `parque_agua_v2.gdb`, sin entrar en ella.
 
@@ -542,9 +548,109 @@ for index, row in usos_suelo.iterrows():
 
 Se utiliza la información de `iterrows()` para mostrar la clase de uso cuya área se está mostrando dentro del mensaje.
 
-## Ejercicios
+### Ejercicio: geometrías
 
 1. Crear una nueva columna con el área de cada entidad en la capa `UsosSuelo`.
 2. Comprobar cuál es la entidad con mayor área.
 3. Calcular el área promedio.
 4. Mostrar la entidad con mayor área y la de menor área en un mapa. Debe contener solamente dos geometrías.
+
+## Eliminar una capa {#sec-remove-layer}
+
+Si se ha completado el apartado anterior, se habrá incluido una nueva capa dentro de la base de datos. GeoPandas no incluye un método o función capaz de eliminarla. Por ello, se ha creado una función propia llamada `remove()` que permite quitarla de la base de datos. Esta función se guarda en un archivo `.py` (`remove_layer.py`) en la misma carpeta `python` en la que se ha creado el ejercicio anterior. De esta forma, se podrá incluir la función en el programa creado en la sesión anterior.
+
+Al incluir como segunda línea del archivo la siguiente, justo debajo de la línea que importa `geopandas`, se cargará la función dentro del programa y podrá utilizarse:
+
+```python
+from remove_layer import remove
+```
+
+Esto solo puede hacerse porque ambos archivos están en la misma carpeta. Por defecto, Python busca las librerías importadas dentro del entorno actual y, si no las encuentra, las busca en el directorio del archivo. Esta es una manera sencilla que crear librerías propias con funciones personalizadas.
+
+Después, se puede incluir la función al final del código para eliminar la capa creada.
+
+```python
+remove(parque_agua_fp, new_layer_name)
+updated_layers = gpd.list_layers(parque_agua_fp)["name"].values
+print(f"¿Capa eliminada? {new_layer_name not in updated_layers}")
+```
+
+Estas líneas realizan tres operaciones:
+
+1. `remove()` elimina la capa `new_layer_name` de la base de datos guardada en `parque_agua_fp`.
+2. `gpd.list_layers()` vuelve a leer las capas de la base de datos. No sirve la variable `available_layers`, ya que se creó **antes** de eliminar la capa y todavía la incluye. Igual que en el @sec-vectors, se selecciona la columna `name` y se accede a sus valores con `.values`, para que `in` busque entre los nombres de las capas y no en el índice.
+3. `print()` muestra el resultado de la condición `new_layer_name not in updated_layers`: `True` si la capa ya no está en la base de datos y `False` si sigue en ella.
+
+Esta función trabaja directamente con las funciones espaciales de GDAL, que si que cuentan con funciones para eliminar tablas de bases de datos. Con esto se ha visto una de las ventajas de Python, permitir la creación de herramientas propias para solucionar problemas concretos.
+
+## Unión de tablas
+
+En una base de datos es habitual encontrar relaciones entre tablas, que permiten consultar información compartida a partir de un identificador común. Por ejemplo, la capa `Ornamental` contiene la ubicación de los elementos ornamentales del parque, mientras que la tabla `InfoOrnamental` guarda información adicional sobre ellos, como el autor o el material.
+
+GeoPandas no lee las relaciones guardadas en la base de datos, solo abre las tablas por separado. Para volver a unirlas se utiliza el método [`merge()`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html). Pertenece a los objetos `DataFrame` de Pandas, pero también puede utilizarse con un `GeoDataFrame`, ya que este extiende las funcionalidades de `DataFrame`. Equivale a la herramienta *Unión* (*Join*) por atributos de un SIG de escritorio.
+
+Se crea un nuevo archivo llamado `geopandas_merge.py` dentro de la carpeta `python` y se pega en él el siguiente código:
+
+```python
+from pathlib import Path
+
+import geopandas as gpd
+
+parque_agua_fp = Path.cwd() / "data" / "parque_agua_v2.gdb"
+
+parque_layers = gpd.list_layers(parque_agua_fp)
+
+ornamental = gpd.read_file(parque_agua_fp, layer="Ornamental")
+info_ornamental = gpd.read_file(parque_agua_fp, layer="InfoOrnamental")
+
+ornamental = ornamental.merge(
+    info_ornamental,
+    left_on="id_OR",
+    right_on="ID_OR"
+)
+```
+
+### Ruta a la base de datos
+
+Las primeras líneas importan la clase `Path` del módulo `pathlib`, incluido por defecto en Python, y la librería `geopandas`. Ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb), en concreto la sección *Rutas de archivos con pathlib*.
+
+En lugar de escribir la ruta completa como texto (r"D:\..."), se utiliza un objeto Path, que construye la ruta a partir del directorio de trabajo. Esto permite que el código funcione en cualquier ordenador.
+
+La ruta a la base de datos se construye con `Path.cwd() / "data" / "parque_agua_v2.gdb"`:
+
+- `Path.cwd()` devuelve el directorio de trabajo, es decir, la carpeta en la que está abierta la terminal. Si la terminal muestra `(python_gis) PS D:\intro_python>`, la ruta comienza en la carpeta del curso.
+- El operador `/` une las distintas partes de la ruta. Python utiliza el separador correcto según el sistema operativo (`\` en Windows).
+
+`gpd.list_layers()` guarda en la variable `parque_layers` la tabla con las capas de la base de datos, como se vio al inicio del capítulo. Después, `gpd.read_file()` lee las dos tablas que se van a unir: `Ornamental` e `InfoOrnamental`.
+
+### Unir las tablas
+
+La última instrucción realiza la unión:
+
+```python
+ornamental = ornamental.merge(
+    info_ornamental,
+    left_on="id_OR",
+    right_on="ID_OR"
+)
+```
+
+El método `merge()` se aplica sobre la tabla de la izquierda (`ornamental`) y recibe como primer argumento la tabla de la derecha (`info_ornamental`). Sus parámetros son:
+
+- `left_on`: columna de la tabla izquierda con el identificador común, `id_OR`.
+- `right_on`: columna de la tabla derecha con el identificador común, `ID_OR`.
+
+Los dos parámetros son necesarios porque el identificador no se escribe igual en las dos tablas. Si las columnas tuvieran el mismo nombre, bastaría con el parámetro `on`. Además, ambas columnas deben contener el mismo tipo de dato, algo que puede comprobarse en la salida de `info()` (ver @sec-filter-tables).
+
+Por defecto, `merge()` conserva solo las filas cuyo identificador aparece en las dos tablas. Si una columna con el mismo nombre existe en ambas tablas, la tabla resultante incluye las dos, añadiendo los sufijos `_x` (izquierda) y `_y` (derecha).
+
+El orden de las tablas importa. Como la tabla de la izquierda es un `GeoDataFrame`, el resultado conserva la columna `geometry` y sigue siendo un `GeoDataFrame`. El resultado se guarda en la misma variable `ornamental`, sustituyendo a la tabla original.
+
+### Ejercicio: unión
+
+Se modifica el código para incluir las siguientes salidas:
+
+1. Nombre de las capas disponibles en la base de datos.
+2. ¿Son las dos tablas del mismo tipo de objeto? ¿Por qué?
+3. Nombre de las columnas de la nueva tabla `ornamental`.
+4. El mensaje "Ornamento NOMBRE (MATERIAL), autor AUTOR" por cada registro de la tabla unida.

@@ -1,4 +1,4 @@
-# Información general {#sec-general}
+# Prólogo {#sec-modulos .unnumbered}
 
 Dentro de la asignatura *Programación para el análisis espacial*, el bloque de Python se divide en tres módulos:
 
@@ -39,7 +39,7 @@ El módulo incluye las siguientes clases teóricas y prácticas:
 | 9 | [M3] Operaciones ráster con `rasterio` y `gdal` |
 | 10 | Sesión práctica: trabajar con el Inventario Forestal Nacional (IFN) |
 
-> *M* significa "Módulo". Los números hacen referencia a los [tres módulos](#sec-general) de esta parte de la asignatura.
+> *M* significa "Módulo". Los números hacen referencia a los [tres módulos](#sec-modulos) de esta parte de la asignatura.
 
 Durante las clases, se realizarán pequeños ejercicios de refuerzo que no formarán parte de la evaluación.
 

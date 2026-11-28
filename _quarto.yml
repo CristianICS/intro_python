@@ -1,5 +1,6 @@
 project:
   type: book
+  output-dir: _book
 
 lang: es
 
@@ -12,29 +13,56 @@ book:
   title: "Programación para el análisis espacial: Python"
   author: Cristian Iranzo
   publisher: "Máster Universitario en Ciencia y Tecnología de la Información Geográfica (CTIG)"
+  description: "Material docente del curso introductorio de programación en Python del Máster Universitario en Ciencia y Tecnología de la Información Geográfica (CTIG)"
   sidebar:
     logo: images/book/logo_unizar.svg
   navbar:
     logo: images/book/logo_python.svg
     background: "#212529"
     foreground: white
+  downloads: [pdf]
+  # repo-url: https://github.com/CristianICS/intro_python/tree/main
+
   chapters:
     - index.qmd
-    - chapters/01_introduction.qmd
-    - chapters/02_installation.qmd
-    - chapters/03_first_steps.qmd
-    - chapters/04_python_basics.qmd
-    - chapters/05_scripting.qmd
-    - chapters/06_vectors.qmd
-    - chapters/07_vectors_operations.qmd
-  downloads: [pdf]
+
+    - part: "Configuración"
+      chapters:
+        - chapters/01_introduction.qmd
+        - chapters/02_installation.qmd
+        - chapters/03_first_steps.qmd
+    
+    - part: "Fundamentos [M1]"
+      chapters:
+        - chapters/04_python_basics.qmd
+        - chapters/05_scripting.qmd
+    
+    - part: "Datos vectoriales [M2]"
+      chapters:
+        - chapters/06_vectors.qmd
+        - chapters/07_vectors_operations.qmd
+
+  # appendices:
+    # - appendix-a.qmd
 
 bibliography: references.bib
 
 format:
   html:
-    theme: default
-    toc-expand: 3
+    theme:
+      light: cosmo
+      # dark: darkly
+    font-size: 0.8em
+    line-height: 1.7
+    toc-expand: 2
+    toc-depth: 3
+    number-sections: true
+    code-copy: true
+    code-line-numbers: false
+    code-fold: false
+    fig-align: center
+    link-external-newwindow: true
+
   pdf:
     template: eisvogel.latex
     linkcolor: cyan

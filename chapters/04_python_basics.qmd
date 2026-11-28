@@ -1,4 +1,4 @@
-# Fundamentos básicos de Python
+# Introducción a Python
 
 En esta sección, se utilizan una serie de cuadernos Jupyter con los que se muestran los fundamentos del lenguaje Python. Para poder ejecutarlos, previamente se han tenido que seguir los pasos descritos en @sec-first-steps.
 

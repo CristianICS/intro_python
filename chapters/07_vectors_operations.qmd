@@ -24,34 +24,6 @@ En algunos casos, en lugar de utilizar `breakpoint()` se llama a la función `sy
 
 Una vez acabada una explicación, se eliminan (`Shift + Supr`) o se comentan (`Ctrl + Ç`) estas funciones antes de seguir adelante.
 
-## Eliminar una capa {#sec-remove-layer}
-
-Si se ha completado el ejercicio anterior, se habrá incluido una nueva capa dentro de la base de datos. GeoPandas no incluye un método o función capaz de eliminarla. Por ello, se ha creado una función propia llamada `remove()` que permite quitarla de la base de datos. Esta función se guarda en un archivo `.py` (`remove_layer.py`) en la misma carpeta `python` en la que se ha creado el ejercicio anterior. De esta forma, se podrá incluir la función en el programa creado en la sesión anterior.
-
-Al incluir como segunda línea del archivo la siguiente, justo debajo de la línea que importa `geopandas`, se cargará la función dentro del programa y podrá utilizarse:
-
-```python
-from remove_layer import remove
-```
-
-Esto solo puede hacerse porque ambos archivos están en la misma carpeta. Por defecto, Python busca las librerías importadas dentro del entorno actual y, si no las encuentra, las busca en el directorio del archivo. Esta es una manera sencilla que crear librerías propias con funciones personalizadas.
-
-Después, se puede incluir la función al final del código para eliminar la capa creada.
-
-```python
-remove(parque_agua_fp, new_layer_name)
-updated_layers = gpd.list_layers(parque_agua_fp)["name"].values
-print(f"¿Capa eliminada? {new_layer_name not in updated_layers}")
-```
-
-Estas líneas realizan tres operaciones:
-
-1. `remove()` elimina la capa `new_layer_name` de la base de datos guardada en `parque_agua_fp`.
-2. `gpd.list_layers()` vuelve a leer las capas de la base de datos. No sirve la variable `available_layers`, ya que se creó **antes** de eliminar la capa y todavía la incluye. Igual que en el @sec-vectors, se selecciona la columna `name` y se accede a sus valores con `.values`, para que `in` busque entre los nombres de las capas y no en el índice.
-3. `print()` muestra el resultado de la condición `new_layer_name not in updated_layers`: `True` si la capa ya no está en la base de datos y `False` si sigue en ella.
-
-Esta función trabaja directamente con las funciones espaciales de GDAL, que si que cuentan con funciones para eliminar tablas de bases de datos. Con esto se ha visto una de las ventajas de Python, permitir la creación de herramientas propias para solucionar problemas concretos.
-
 ## Descargar archivos {#sec-download-data}
 
 En los ejercicios de esta sección se trabaja con los datos de [Natural Earth](https://www.naturalearthdata.com/), un dataset de acceso libre que cuenta con datos vectoriales y ráster a varias escalas.
