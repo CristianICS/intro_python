@@ -195,7 +195,7 @@ cities_ebro = cities[cities.intersects(ebro_buffer)]
 1. Se seleccionan los tramos del Ebro. `str.contains("Ebro")` devuelve `True` en las filas cuyo nombre contiene el texto `"Ebro"`. Algunos ríos no tienen nombre (valor vacío); con `na=False`, esas filas se consideran `False`. La selección con `[]` a partir de valores `True` y `False` se vio en la @sec-filter-tables.
 2. `buffer(10_000)` crea un **área de influencia** de 10 000 metros alrededor de cada tramo. La distancia se expresa en las unidades del CRS, metros en `EPSG:25830`. Por eso es importante haber reproyectado las capas antes: en `EPSG:4326` la distancia se interpretaría en grados. El guion bajo de `10_000` solo sirve para facilitar la lectura del número; Python lo interpreta igual que `10000`.
 3. `union_all()` une las áreas de los distintos tramos en una sola geometría.
-4. `cities.intersects(ebro_buffer)` devuelve `True` en las ciudades que intersecan con el área de influencia, que se seleccionan con `[]`.
+4. `cities.intersects(ebro_buffer)` devuelve `True` en las ciudades que intersecan con el área de influencia, que se seleccionan con `[]`. Ver la @sec-topology.
 
 Se comprueba en el modo Pdb:
 
@@ -286,3 +286,15 @@ El método `to_file()` se utiliza igual que en el @sec-dissolve. `OUT_DIR` apunt
 El texto `\n` del último `print()` representa un salto de línea, de forma similar a `\t` (ver el @sec-dissolve).
 
 Se abre el archivo en QGIS para comprobar las capas. La capa `cities` incluye las columnas creadas durante el programa: `provincia`, `ccaa`, `dist_madrid_km`, `rio` y `dist_rio_m`.
+
+## Relaciones topológicas {#sec-topology}
+
+Las relaciones topológicas describen la posición de unas geometrías respecto a otras: si se tocan, si se solapan, si una contiene a la otra o si están separadas. Cuando comparan dos geometrías se denominan relaciones binarias, y pueden expresarse como preguntas cuya respuesta es `True` o `False` [@egenhofer1990mathematical]; por ejemplo, ¿está esta ciudad dentro de esta provincia? En este capítulo se han utilizado dos de ellas: `"within"` en `sjoin()` e `intersects()` para seleccionar las ciudades cercanas al Ebro.
+
+Su definición formal procede de la topología algebraica, una rama de las matemáticas que se desarrolla en manuales como los de Spanier [-@spanier1995algebraic] o tom Dieck [-@tomdieck2008algebraic]. Para este curso no es necesario conocer esa base matemática, ya que las relaciones pueden entenderse de forma intuitiva a partir de su representación gráfica.
+
+La @fig-topo-rel muestra algunas de las relaciones más habituales. Los paneles tercero y cuarto (de izquierda a derecha y de arriba abajo) muestran que, en algunas relaciones, el orden de las geometrías importa. Relaciones como `intersects()`, `touches()`, `overlaps()` o `disjoint()` son simétricas: si `x.relation(y)` es verdadera, `y.relation(x)` también lo es. **En cambio, `contains()`, `within()`, `covers()` y `covered_by()` no lo son: si `x` contiene a `y`, `y.within(x)` es verdadera, pero `x.within(y)` es falsa.** En el quinto panel, el triángulo azul se encuentra dentro del polígono naranja, pero toca su borde en un punto: `contains()` es verdadera, ya que ninguna parte del triángulo queda fuera, mientras que `contains_properly()` es falsa, porque exige que la geometría contenida no toque el borde. En el tercer panel, en cambio, el triángulo no toca el borde y ambas relaciones son verdaderas.
+
+En el quinto panel, el triángulo azul se encuentra dentro del polígono naranja, pero toca su borde en un punto: `contains()` es verdadera, ya que ninguna parte del triángulo queda fuera, mientras que `contains_properly()` es falsa, porque exige que la geometría contenida no toque el borde. En el tercer panel, en cambio, el triángulo no toca el borde y ambas relaciones son verdaderas.
+
+![Ejemplos de relaciones topológicas entre pares de polígonos, inspirados en las figuras 1 y 2 de Egenhofer y Herring [-@egenhofer1990mathematical] y en la [sección 3.2.2 Topological relations](https://py.geocompx.org/03-spatial-operations#sec-topological-relations) [@dorman2025geocomputation]. En cada par se indican las relaciones para las que `x.relation(y)` es verdadera, siendo `x` la geometría naranja e `y` la azul.](../images/book/topological_relationships.png){#fig-topo-rel}
