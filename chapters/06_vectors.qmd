@@ -146,7 +146,9 @@ usos_map.figure.savefig("usos_suelo_map.png")
 
 ::: {.callout-note}
 
-Un **atributo** es un valor asociado al objeto que se consulta sin paréntesis (ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb)), mientras que un método se llama con paréntesis. VS Code resalta los atributos y los métodos con colores distintos, lo que ayuda a diferenciarlos. Por ejemplo, en `usos_map.figure.savefig()`, `figure` y `savefig` aparecen en colores diferentes. Los colores concretos dependen del tema del editor.
+Un **atributo** es un valor asociado al objeto que se consulta sin paréntesis (ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb)), mientras que un método se llama con paréntesis. VSCodium resalta los atributos y los métodos con colores distintos, lo que ayuda a diferenciarlos. Por ejemplo, en `usos_map.figure.savefig()`, `figure` y `savefig` aparecen en colores diferentes. Esta distinción la realiza la extensión BasedPyright, instalada y configurada en el @sec-scripting. Sin ella, ambos nombres pueden aparecer del mismo color. Los colores concretos dependen del tema del editor.
+
+Para utilizar los mismos colores que en los ejemplos del curso, se pulsa `Ctrl + K` seguido de `Ctrl + T` (o, en el menú superior, *File* > *Preferences* > *Theme* > *Color Theme*) y se selecciona el tema *Dark Modern*.
 
 :::
 

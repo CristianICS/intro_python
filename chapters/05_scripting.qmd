@@ -109,12 +109,19 @@ En el panel de extensiones (`Ctrl + Shift + X`), se buscan e instalan:
 | **Python** | `ms-python.python` | Soporte básico de Python, ejecución y depuración |
 | **Flake8** | `ms-python.flake8` | *Linter*: avisa de errores y de incumplimientos de PEP 8 |
 | **autopep8** | `ms-python.autopep8` | Formateado automático según PEP 8 |
+| **BasedPyright** | `detachhead.basedpyright` | Servidor de lenguaje: colores de la sintaxis y avisos de errores sencillos |
 
 > **Si alguna extensión no aparece** en el buscador (Codium no siempre tiene todas las extensiones de Microsoft), puede utilizarse esta alternativa, que sustituye a Flake8 y autopep8 a la vez: **Ruff** (`charliermarsh.ruff`).
+
+Un **servidor de lenguaje** es un programa que se ejecuta en segundo plano y analiza el código mientras se escribe. Identifica el papel de cada nombre (variable, función, método, atributo...) para que el editor los coloree de forma distinta, y detecta errores sencillos, como una variable mal escrita o una librería importada que no se utiliza. En este curso, estos dos avisos se desactivan en el servidor de lenguaje, ya que también los muestra Flake8.
+
+VSCodium no puede utilizar Pylance, el servidor de lenguaje que incluye Visual Studio Code. El que trae por defecto la extensión Python (Jedi) puede fallar con algunas versiones de Python y, en ese caso, el editor solo muestra los colores básicos. BasedPyright lo sustituye. Por defecto realiza comprobaciones demasiado avanzadas para este curso, por lo que en la siguiente sección se configura para mostrar solo los avisos básicos.
 
 ### Configurar el límite de 79 caracteres y otras reglas de estilo
 
 VSCodium cuenta con un archivo de configuración donde se almacenan las opciones del programa.
+
+La carpeta del curso ya incluye estas opciones en el archivo `.vscode/settings.json`. VSCodium las aplica automáticamente al abrir la carpeta del curso (paso 2 de la sección anterior), por lo que no es necesario realizar los siguientes pasos para trabajar dentro de ella. Solo hacen falta para aplicar la misma configuración al trabajar en cualquier otra carpeta:
 
 1. Se pulsa `Ctrl + Shift + P` para abrir el menú de opciones.
 2. Se escribe **Preferences: Open User Settings (JSON)** y se pulsa `Enter`.
@@ -129,6 +136,7 @@ VSCodium cuenta con un archivo de configuración donde se almacenan las opciones
     "editor.insertSpaces": true,
     "editor.detectIndentation": false,
     "editor.renderWhitespace": "trailing",
+    "editor.inlayHints.enabled": "off",
 
     // --- Archivos ---
     "files.encoding": "utf8",
@@ -154,6 +162,15 @@ VSCodium cuenta con un archivo de configuración donde se almacenan las opciones
         "--max-line-length=79"
     ],
 
+    // --- Análisis del código con BasedPyright ---
+    "python.languageServer": "None",
+    "basedpyright.analysis.typeCheckingMode": "off",
+    "basedpyright.analysis.diagnosticSeverityOverrides": {
+        "reportUnusedImport": "none",
+        "reportUnusedVariable": "warning",
+        "reportUndefinedVariable": "none"
+    },
+
     // --- Terminal ---
     "python.terminal.activateEnvironment": true
 }
@@ -167,6 +184,7 @@ VSCodium cuenta con un archivo de configuración donde se almacenan las opciones
 | `editor.insertSpaces` | `true` | Al pulsar la tecla Tab se insertan espacios en lugar del carácter de tabulación. Evita mezclar ambos, que en Python provoca `IndentationError`. |
 | `editor.detectIndentation` | `false` | Impide que el editor adivine la sangría según el contenido del archivo. Así siempre se aplican `tabSize` e `insertSpaces`, aunque el archivo abierto use otra convención. |
 | `editor.renderWhitespace` | `"trailing"` | Muestra con puntos solo los espacios sobrantes al final de las líneas, que Flake8 señala como error (`W291`, `W293`). |
+| `editor.inlayHints.enabled` | `"off"` | Oculta las pistas en gris que algunas extensiones escriben dentro de las líneas de código (por ejemplo, el tipo de una variable o el nombre de los parámetros). |
 | `files.encoding` | `"utf8"` | Guarda los archivos en UTF-8, necesario para tildes, eñes y otros caracteres especiales sin corrupción. |
 | `files.eol` | `"\n"` | Fuerza saltos de línea de estilo Unix (LF) en todos los sistemas. Evita diferencias entre Windows (CRLF) y macOS/Linux al compartir código. |
 | `files.trimTrailingWhitespace` | `true` | Al guardar, elimina los espacios y tabulaciones al final de cada línea. |
@@ -180,6 +198,9 @@ VSCodium cuenta con un archivo de configuración donde se almacenan las opciones
 | `editor.formatOnSave` | `true` | Aplica el formateador automáticamente al guardar con `Ctrl + S`. |
 | `flake8.args` | `["--max-line-length=79"]` | Argumentos que recibe Flake8. Aquí fija el máximo en 79 caracteres; si una línea lo supera, se subraya y aparece el aviso `E501`. |
 | `autopep8.args` | `["--max-line-length=79"]` | Argumentos que recibe autopep8. Hace que al formatear intente partir las líneas largas respetando el límite de 79. |
+| `python.languageServer` | `"None"` | Impide que la extensión Python inicie su propio servidor de lenguaje (Jedi). Así solo funciona BasedPyright y se evitan los fallos de Jedi. |
+| `basedpyright.analysis.typeCheckingMode` | `"off"` | Desactiva las comprobaciones de tipos de BasedPyright, que intentan deducir el tipo de cada objeto y muestran numerosos avisos difíciles de interpretar al empezar. Los colores de la sintaxis se mantienen. |
+| `basedpyright.analysis.diagnosticSeverityOverrides` | `{ ... }` | Ajusta comprobaciones concretas. Se mantiene el aviso (`"warning"`) de variables sin utilizar y se desactivan (`"none"`) los avisos de librerías importadas sin utilizar y de nombres que no existen (por ejemplo, una variable mal escrita), ya que Flake8 también los muestra (`F401` y `F821`). Así se evitan avisos duplicados. |
 | `python.terminal.activateEnvironment` | `true` | Al abrir una terminal nueva, activa automáticamente el entorno seleccionado (`python_gis`). Así no hay que ejecutar el comando de activación a mano. |
 
 > **Nota sobre el guardado automático:** con `files.autoSave` en `"afterDelay"`, el formateo al guardar (`formatOnSave`) **no se ejecuta** en los guardados automáticos, solo cuando se pulsa `Ctrl + S`. Para que se formatee siempre, se cambia el valor a `"onFocusChange"` (guarda al cambiar de archivo o de ventana) o se elimina la línea de `autoSave`.
