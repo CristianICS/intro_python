@@ -73,8 +73,3 @@ La existencia de intérpretes compatibles con distintos sistemas operativos perm
 Python permite utilizar bibliotecas desarrolladas en otros lenguajes de programación, como C o C++, cuyo código puede compilarse a instrucciones ejecutables directamente por el procesador. Esto permite realizar determinadas operaciones de forma más rápida que con código Python convencional. Un ejemplo es NumPy, una biblioteca especializada en cálculo numérico.
 
 :::
-
-## Referencias
-
-::: {#refs}
-:::

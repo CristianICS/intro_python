@@ -31,17 +31,19 @@ book:
         - chapters/01_introduction.qmd
         - chapters/02_installation.qmd
         - chapters/03_first_steps.qmd
-    
+
     - part: "Fundamentos [M1]"
       chapters:
         - chapters/04_python_basics.qmd
         - chapters/05_scripting.qmd
-    
+
     - part: "Datos vectoriales [M2]"
       chapters:
         - chapters/06_vectors.qmd
         - chapters/07_vectors_dissolve.qmd
         - chapters/08_vectors_spatial_rel.qmd
+
+    - chapters/99_references.qmd
 
   # appendices:
     # - appendix-a.qmd
