@@ -24,7 +24,7 @@ Los siguientes cuadernos introducen los conceptos generales del lenguaje Python.
 - [02_variables.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/02_variables.ipynb): variables y tipos de datos básicos (`int`, `float`, `str` y `bool`). Operaciones con números y textos, métodos de texto, cadenas formateadas (*f-strings*), conversión entre tipos e interpretación de los errores `NameError` y `TypeError`.
 - [03_list_tuples_sets.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/03_list_tuples_sets.ipynb): listas, tuplas y conjuntos. Acceso por índice, modificación, ordenación, selección de fragmentos (*slicing*) y operaciones entre conjuntos. Incluye las cadenas de texto como secuencias y los métodos `.split()` y `.join()`.
 - [04_if_statements.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/04_if_statements.ipynb): estructuras condicionales `if`, `elif` y `else`. Operadores de comparación, de pertenencia (`in`) y lógicos (`and`, `or` y `not`), tratamiento de valores ausentes (`None`) y valores que se interpretan como verdaderos o falsos.
-- [05_loops_inputs.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops_inputs.ipynb): bucles `for` y `while`. Función `range()`, variables acumuladoras, asignación aumentada (`+=`), desempaquetado de tuplas, funciones `enumerate()` y `zip()`, comprensión de listas y bucles infinitos.
+- [05_loops.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops.ipynb): bucles `for` y `while`. Función `range()`, variables acumuladoras, asignación aumentada (`+=`), desempaquetado de tuplas, funciones `enumerate()` y `zip()`, comprensión de listas y bucles infinitos.
 - [06_dictionaries.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/06_dictionaries.ipynb): diccionarios. Pares clave-valor, consulta segura con `.get()`, adición, modificación y eliminación de pares, recorrido de claves y valores, y estructuras anidadas como las de un archivo GeoJSON.
 - [07_functions.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/07_functions.ipynb): definición y llamada de funciones. Parámetros y argumentos, *docstrings*, devolución de valores con `return` y variables locales.
 - [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb): módulos y lectura de archivos. Formas de importar (`import`, `from ... import` y alias), estilo de las importaciones, rutas de archivos con `pathlib` (rutas absolutas y relativas, construcción, partes de una ruta y listado de carpetas), lectura y escritura de archivos de texto y CSV con `open()` y la instrucción `with`, e interpretación de los errores `ModuleNotFoundError` y `FileNotFoundError`.
@@ -37,7 +37,7 @@ Cada cuaderno incluye ejercicios de refuerzo y ejemplos con errores intencionado
 
 ::: {.callout-note}
 
-El curso de Python está basado en Python 3.x; algunas operaciones como los *f-strings* no están disponibles en las versiones de Python 2.x, por lo que es recomendable asegurarse de que la versión de Python con la que se está trabajando es la correcta. 
+El curso de Python está basado en Python 3.x; algunas operaciones como los *f-strings* no están disponibles en las versiones de Python 2.x, por lo que es recomendable asegurarse de que la versión de Python con la que se está trabajando es la correcta.
 
 Dentro del entorno donde se ha instalado Python, ejecutar `python --version`.
 :::
