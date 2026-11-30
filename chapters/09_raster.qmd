@@ -1,0 +1,270 @@
+# Introducción {#sec-rasters}
+
+La estructura de datos ráster se puede representar como una matriz numérica. Cada uno de los píxeles es un dato de la matriz, y cada una de las bandas de una imagen es una dimensión adicional (@fig-rast-schema).
+
+![Esquema que representa el modelo de datos ráster. Cada píxel dentro de la imagen representa un valor numérico. Además, en rásteres espaciales, el ráster cuenta con una resolución y una posición en el terreno. La posición de cada píxel se deduce de la coordenada de la esquina superior izquierda del ráster y de su resolución. Fuente: National Ecological Observatory Network (NEON)](../images/book/raster_concept.png){#fig-rast-schema}
+
+En Python, dos de los paquetes más utilizados para trabajar con este tipo de datos son [rasterio](https://rasterio.readthedocs.io/) y [NumPy](https://numpy.org/). El primero lee y escribe los archivos ráster a través de [GDAL](https://gdal.org/), la misma librería que utilizan QGIS y la mayoría de SIG de escritorio, y entrega los valores de los píxeles como matrices de NumPy. El segundo realiza los cálculos con esas matrices de forma eficiente, ya que está escrito principalmente en C y sus operaciones se ejecutan mucho más rápido que el código Python convencional.
+
+## Elementos de una imagen espacial
+
+Un ráster espacial solo se diferencia de una fotografía digital en la información espacial que lo acompaña, y que lo conecta con su localización en el terreno. Esta información incluye el sistema de coordenadas de referencia (CRS, por sus siglas en inglés), la geotransformación, la extensión, el tamaño de celda y el número de filas y columnas. Todos estos elementos pueden consultarse con el paquete `rasterio`.
+
+### Sistema de coordenadas (CRS)
+
+La matriz de datos que compone un ráster es un rectángulo de filas y columnas, que no tiene por qué ser cuadrado. Por sí sola, no tiene ninguna posición en el terreno: es el sistema de coordenadas, junto con la geotransformación (ver el siguiente apartado), el que la sitúa sobre él. Al cambiar el CRS de un ráster (reproyectarlo), se crea una nueva matriz ajustada al nuevo sistema y los valores de los píxeles se recalculan (remuestreo).
+
+La @fig-comp-crs muestra el mismo ráster representado con cuatro sistemas de coordenadas distintos:
+
+- EPSG:4326 es un sistema geográfico, no proyectado: las coordenadas son longitud y latitud, en grados. Al dibujarlas directamente como `x` e `y`, la península aparece estirada en dirección este-oeste en comparación con el EPSG:25830, un sistema proyectado en metros.
+- EPSG:25828 corresponde al huso UTM 28, utilizado en las Islas Canarias. Aplicado a la península, alejada del meridiano central de ese huso, su representación aparece girada y deformada.
+- EPSG:3035 es el sistema recomendado para representar información a escala europea. Conserva las áreas, por lo que es útil para comparar superficies entre países.
+
+![Comparación de la representación de la información ráster (MDT de la península ibérica a 1 km de resolución) y vectorial (provincias) en cuatro sistemas de referencia de coordenadas distintos.](../images/book/crs_comparison.png){#fig-comp-crs}
+
+### Geotransformación
+
+Es la información que relaciona las coordenadas locales del ráster (filas y columnas) con las coordenadas en el terreno (`x` e `y`, definidas por su CRS). Se compone de 6 parámetros, que definen el origen, el tamaño de píxel y la rotación del ráster en su CRS. GDAL los numera del 0 al 5 y los utiliza en las siguientes fórmulas:
+
+```text
+Xgeo = GT(0) + Xpixel*GT(1) + Yline*GT(2)
+Ygeo = GT(3) + Xpixel*GT(4) + Yline*GT(5)
+```
+
+- `Xpixel` e `Yline` son la columna y la fila del píxel, y `Xgeo` e `Ygeo`, sus coordenadas en el CRS.
+- `GT(0)` y `GT(3)` son las coordenadas `x` e `y` del origen: la **esquina** superior izquierda del primer píxel, no su centro.
+- `GT(1)` y `GT(5)` son el tamaño del píxel en `x` y en `y`. `GT(5)` suele ser negativo, ya que las filas se numeran de arriba abajo, mientras que la coordenada `y` aumenta hacia el norte.
+- `GT(2)` y `GT(4)` definen la rotación. En la mayoría de rásteres valen 0.
+
+Gracias a estos 6 números no es necesario guardar las coordenadas de cada píxel: se calculan a partir de su fila y su columna. La geotransformación responde a preguntas como:
+
+- ¿Cuánta área cubre un píxel?
+- ¿Cuáles son las coordenadas del origen del ráster en su CRS?
+- ¿En qué dirección "crece" el ráster al aumentar los índices de fila y columna?
+
+### Extensión
+
+La extensión de un ráster espacial o su *bounding box* (BBOX) suele definirse por el mínimo y máximo valor de coordenadas `x` e `y` de los datos.
+
+### Resolución
+
+Define el tamaño de un píxel y el área que ocupa en el terreno. En teledetección se utiliza también el término *ground sample distance* (GSD) o "distancia de muestreo en el terreno": la distancia en el terreno entre los centros de dos píxeles contiguos en el momento de la captura de la imagen. Ambos valores no siempre coinciden, ya que las imágenes pueden remuestrearse a otra resolución después de su captura.
+
+### Bandas
+
+Cada banda es una matriz con el mismo número de filas y columnas que el resto, y con un valor por píxel. Un ráster puede tener una sola banda, como un modelo digital de elevaciones (altitud), o varias. En una imagen de satélite, cada banda registra la radiación de una región del espectro electromagnético (azul, verde, rojo, infrarrojo...). Al combinar tres de ellas en los canales rojo, verde y azul de la pantalla se obtiene una imagen en color.
+
+Las bandas forman la tercera dimensión de la matriz descrita al inicio del capítulo: filas, columnas y bandas.
+
+### Tipo de dato {#sec-dtype}
+
+Todos los píxeles de una banda comparten el mismo **tipo de dato**, que determina qué valores pueden guardarse y cuánto espacio ocupa cada uno. Se nombra con el tipo de número (entero o decimal), si admite valores negativos y el número de bits que ocupa:
+
+| Tipo | Valores | Uso habitual |
+|---|---|---|
+| `uint8` | Enteros de 0 a 255 | Fotografías, clasificaciones con pocas clases |
+| `int16` | Enteros de -32 768 a 32 767 | Modelos de elevaciones en metros |
+| `uint16` | Enteros de 0 a 65 535 | Imágenes de satélite (Landsat, Sentinel-2) |
+| `float32` | Números decimales | Índices (NDVI), resultados de cálculos |
+
+La `u` inicial (de *unsigned*, sin signo) indica que solo se admiten valores positivos. Un tipo con más bits permite guardar más valores, pero el archivo ocupa más espacio: un ráster en `float32` ocupa el doble que uno en `int16` con las mismas dimensiones. Si se intenta guardar un valor fuera del rango del tipo, por ejemplo 300 en `uint8`, o un decimal en un tipo entero, el valor se modifica y se pierde información.
+
+### Valor NoData
+
+Algunos píxeles no contienen información válida: zonas fuera del área de estudio, nubes eliminadas de una imagen o errores del sensor. Como la matriz debe tener un valor en todos sus píxeles, a estos se les asigna un valor especial, el valor **NoData** (sin dato), que se guarda en los metadatos del archivo. Los SIG y `rasterio` lo utilizan para excluir esos píxeles de los cálculos y mostrarlos transparentes en los mapas.
+
+El valor NoData debe ser imposible para los datos reales y compatible con el tipo de dato. Son habituales `-9999` en tipos con signo, `0` o `255` en `uint8`, y `NaN` (*Not a Number*, no es un número) en tipos decimales. Si el archivo no define el valor NoData, esos píxeles se tratan como datos reales y alteran resultados como la media o el mínimo.
+
+## Propiedades de un ráster con rasterio {#sec-raster-properties}
+
+En esta sección se consultan, con el paquete `rasterio`, los elementos descritos en el apartado anterior. Se mantiene el modo de trabajo del @sec-spatial-rel: el programa incluye llamadas a `breakpoint()` **comentadas**, que se descomentan con `Ctrl + Ç` en el momento indicado y se vuelven a comentar al terminar la explicación.
+
+### Descargar el modelo digital de elevaciones
+
+Se utiliza el modelo digital de elevaciones (MDE) del [Instituto Geográfico Nacional](https://www.ign.es/) (IGN), con píxeles de aproximadamente 1 km. Se descarga con el módulo `rasterio_download_data.py`, dentro de la carpeta `python`, que sigue la misma lógica que `geopandas_download_data.py` (ver la @sec-download-data): la función `load_elevation()` comprueba si el archivo `elevacion.tif` ya existe en la carpeta `data` y, si no es así, lo descarga.
+
+A diferencia de `load_provinces()`, que devuelve un `GeoDataFrame`, `load_elevation()` devuelve solo la **ruta** del archivo, un objeto `Path`. El ráster se abre después con `rasterio`.
+
+Los datos se solicitan a un [**servicio web de coberturas**](https://servicios.idee.es/wcs-inspire/mdt?service=WCS&request=GetCapabilities) (*Web Coverage Service* o WCS), un estándar que permite descargar datos ráster a través de una dirección web. Los parámetros de la petición (formato, CRS y extensión) se escriben en la propia dirección, dentro de la función `_download_elevation()`. La extensión solicitada es la constante `SPAIN_BBOX`, que incluye las Islas Canarias.
+
+### Programa
+
+Las operaciones se realizan con el programa `rasterio_intro.py`, dentro de la carpeta `python`. Tiene la misma estructura que `geopandas_spatial_relationships.py`: el *docstring*, los tres bloques de importaciones, las constantes y la función `main()`, que solo se llama si el archivo se ejecuta directamente (ver la @sec-spatial-rel).
+
+La primera instrucción de `main()` obtiene la ruta del ráster. La segunda lo abre:
+
+```python
+with rasterio.open(elevation_path) as src:
+```
+
+La instrucción `with` se vio en el cuaderno [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb) para abrir archivos de texto con `open()`. Funciona igual con `rasterio.open()`: el archivo queda disponible en la variable `src` (de *source*, origen) mientras dura el bloque con sangría, y se cierra automáticamente al salir de él. Por eso, todas las operaciones que leen información del archivo se escriben dentro del bloque.
+
+Al abrir el archivo, `rasterio` lee solo los **metadatos**, la información que describe el ráster. Los valores de los píxeles no se cargan en memoria hasta que se solicitan. Así, se pueden consultar las propiedades de archivos muy grandes de forma rápida.
+
+### Metadatos del ráster
+
+Se descomenta la primera llamada a `breakpoint()` y se ejecuta el programa. La primera vez, la consola muestra el mensaje de descarga. Después, imprime el **perfil** (`profile`) del ráster, que resume sus metadatos principales. Se comprueba en el modo Pdb:
+
+```python
+type(src)
+type(src.profile)
+src.profile["driver"]
+```
+
+- `src` es un objeto `DatasetReader`, un archivo ráster abierto en modo lectura.
+- `src.profile` es un diccionario (ver [06_dictionaries.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/06_dictionaries.ipynb)), por lo que se accede a cada valor por su clave.
+- `driver` indica el formato del archivo: `GTiff`, es decir, GeoTIFF.
+
+El resto de claves del perfil (`crs`, `transform`, `width`, `height`, `count`, `dtype`, `nodata`) se corresponden con los elementos descritos en este capítulo. Cada uno puede consultarse también como un **atributo** de `src`, como se hace en los siguientes apartados.
+
+### Referencia espacial
+
+Se vuelve a comentar la llamada anterior, se descomenta la segunda y se ejecuta el programa. Las cuatro variables creadas guardan la información que conecta la matriz con el terreno.
+
+#### Sistema de coordenadas
+
+Se comprueba en el modo Pdb:
+
+```python
+crs
+crs.to_epsg()
+crs.is_geographic
+```
+
+El ráster está en `EPSG:4326`. `to_epsg()` devuelve solo el código numérico, e `is_geographic` devuelve `True`, ya que las coordenadas se expresan en grados de longitud y latitud, no en metros.
+
+#### Geotransformación
+
+Se escribe
+
+```python
+transform
+```
+
+La consola muestra un objeto `Affine` con seis números, los seis parámetros de la geotransformación. `rasterio` los ordena de forma distinta a la fórmula del apartado *Geotransformación*, que utiliza la notación de GDAL. Para obtener el orden de GDAL:
+
+```python
+transform.to_gdal()
+```
+
+| Parámetro | GDAL | `rasterio` | Valor en este ráster |
+|---|---|---|---|
+| `x` de la esquina superior izquierda | `GT(0)` | `transform.c` | `-18.22` |
+| Tamaño del píxel en `x` | `GT(1)` | `transform.a` | `0.0090...` |
+| Rotación | `GT(2)` | `transform.b` | `0.0` |
+| `y` de la esquina superior izquierda | `GT(3)` | `transform.f` | `43.946...` |
+| Rotación | `GT(4)` | `transform.d` | `0.0` |
+| Tamaño del píxel en `y` | `GT(5)` | `transform.e` | `-0.0090...` |
+
+Los dos parámetros de rotación valen `0`, el caso más habitual: las filas del ráster siguen la dirección este-oeste y las columnas, la norte-sur. El tamaño del píxel en `y` es **negativo**, ya que las filas se numeran de arriba abajo mientras que la latitud aumenta hacia el norte: al avanzar una fila, la coordenada `y` disminuye.
+
+#### Extensión
+
+Se escribe:
+
+```python
+bounds
+bounds.left
+```
+
+`bounds` es un objeto `BoundingBox` con las coordenadas de los cuatro límites del ráster: `left` (oeste), `bottom` (sur), `right` (este) y `top` (norte). Cada valor se consulta con un punto ya que son atributos del objeeto. `bounds.left` coincide con `transform.c`, el origen de la geotransformación.
+
+La extensión no coincide exactamente con `SPAIN_BBOX`: el servicio WCS solo devuelve el área en la que dispone de datos.
+
+#### Resolución
+
+```python
+res
+```
+
+`res` es una tupla con el tamaño del píxel en `x` y en `y`, en las unidades del CRS. Son los valores de `transform.a` y `transform.e`, pero los dos positivos. En este ráster, ambos valen unos `0.009` grados.
+
+::: {.callout-note}
+
+En un CRS geográfico, el tamaño del píxel en el terreno **no es constante**. Un grado de latitud mide siempre unos 111 km, pero un grado de longitud se reduce al alejarse del ecuador, ya que los meridianos convergen en los polos. A 40$^\circ$ N, los `0.009` grados del píxel equivalen a cerca de 1 km en dirección norte-sur, pero solo a unos 770 m en dirección este-oeste. Para medir distancias o áreas, el ráster debe reproyectarse a un CRS en metros, como `EPSG:25830`.
+
+:::
+
+### Dimensiones, bandas, tipo de dato y NoData
+
+Se vuelve a comentar la llamada anterior, se descomenta la tercera y se ejecuta el programa. La consola imprime el número de filas, columnas y bandas, el tipo de dato y el valor NoData. Se comprueba en el modo Pdb:
+
+```python
+src.shape
+src.count
+src.dtypes
+src.nodata
+```
+
+- `src.shape` es una tupla con el número de filas (`height`) y de columnas (`width`). El orden es el contrario al de `res`, que empieza por `x` (las columnas).
+- `src.count` es el número de bandas. Un MDE tiene una sola banda, con la altitud.
+- `src.dtypes` es una tupla con el tipo de dato de cada banda. `int16` es suficiente para guardar altitudes en metros sin decimales (ver @sec-dtype).
+- `src.nodata` es el valor NoData del ráster.
+
+En este ráster, `src.nodata` devuelve `None`: el archivo no define ningún valor NoData. El mar y los territorios fuera de la cobertura del IGN (como Portugal o Francia) tienen el valor `0`, que no puede diferenciarse de una altitud real de 0 m. Habrá que tenerlo en cuenta al calcular estadísticas.
+
+### Leer los valores de los píxeles
+
+Se vuelve a comentar la llamada anterior, se descomenta la cuarta y se ejecuta el programa. La instrucción `src.read(1)` lee la banda 1 y guarda sus valores en la variable `elevation`. Se comprueba en el modo Pdb:
+
+```python
+type(elevation)
+elevation.shape
+elevation.dtype
+elevation.min()
+elevation.max()
+```
+
+`elevation` es un `ndarray` (*N-dimensional array*), la matriz de NumPy. Tiene el mismo número de filas y columnas que el ráster y el mismo tipo de dato, pero ya no tiene información espacial: es solo una matriz de números. Los métodos `min()` y `max()` devuelven el valor mínimo y máximo de toda la matriz.
+
+::: {.callout-warning}
+
+En `rasterio`, las bandas se numeran **a partir de 1**, como en GDAL y en los SIG de escritorio. En cambio, las filas y las columnas de una matriz de NumPy empiezan en 0, igual que los elementos de una lista (ver [03_list_tuples_sets.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/03_list_tuples_sets.ipynb)). `src.read(0)` produce un error.
+
+:::
+
+El valor máximo es de 3335 m, por debajo de la altitud del Teide (3715 m). Cada píxel guarda un único valor para una superficie de alrededor de 1 km$^2$, por lo que las cumbres quedan suavizadas. Es una consecuencia de la resolución del ráster.
+
+### De coordenadas a filas y columnas
+
+Se vuelve a comentar la llamada anterior, se descomenta la quinta y se ejecuta el programa. El programa consulta la altitud de Madrid en tres pasos:
+
+```python
+row, col = src.index(*MADRID_XY)
+x_center, y_center = src.xy(row, col)
+elevation[row, col]
+```
+
+1. `src.index()` recibe unas coordenadas `x` e `y` y devuelve la fila y la columna del píxel que las contiene. Utiliza la geotransformación en sentido inverso. El asterisco de `*MADRID_XY` desempaqueta la tupla: equivale a escribir `src.index(-3.7038, 40.4168)`. El resultado, otra tupla, se desempaqueta en `row` y `col` (ver [05_loops.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops.ipynb)).
+2. `src.xy()` hace la operación contraria: a partir de una fila y una columna, devuelve las coordenadas del **centro** del píxel.
+3. `elevation[row, col]` selecciona el valor del píxel en la matriz, indicando primero la fila y después la columna.
+
+Se comprueba en el modo Pdb:
+
+```python
+row, col
+x_center, y_center
+src.xy(0, 0)
+src.xy(0, 0, offset="ul")
+```
+
+Las coordenadas del centro del píxel de Madrid son algo distintas a las de `MADRID_XY`, ya que todo el píxel comparte un mismo valor y una misma posición. Las dos últimas líneas devuelven el centro y la esquina superior izquierda (`"ul"`, de *upper left*) del primer píxel. La esquina coincide con el origen de la geotransformación, `transform.c` y `transform.f`.
+
+::: {.callout-note}
+
+En `EPSG:4326`, `x` es la longitud e `y` la latitud. Las funciones de `rasterio` reciben siempre las coordenadas en el orden `x`, `y`, y las posiciones en el orden fila, columna.
+
+:::
+
+### Mapa final
+
+Se vuelve a comentar la última llamada a `breakpoint()` y se ejecuta el programa. El bloque `with` termina, por lo que el archivo se cierra, pero la matriz `elevation` y las variables creadas dentro del bloque siguen disponibles, igual que con los archivos de texto del cuaderno 08.
+
+Se abre una ventana con dos mapas de la misma matriz, dibujados con el método `imshow()` (de *image show*) de Matplotlib:
+
+- A la izquierda, sin información espacial. Los ejes muestran la posición de cada píxel: columnas en el eje horizontal y filas en el vertical, que crecen **hacia abajo** desde la esquina superior izquierda.
+- A la derecha, con el parámetro `extent`, que recibe una tupla con los límites del ráster en el orden `(left, right, bottom, top)`. Los ejes muestran ahora la longitud y la latitud, que crece **hacia arriba**.
+
+El parámetro `cmap="terrain"` aplica una paleta de colores pensada para representar el relieve, y `fig.colorbar()` añade la leyenda. Como el mar tiene el valor `0`, se representa con el color de las altitudes más bajas.
+
+Utilizar `extent` solo es válido para rásteres sin rotación, como este, ya que únicamente se indican los cuatro límites del ráster.
