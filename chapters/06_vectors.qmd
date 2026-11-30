@@ -434,7 +434,7 @@ selected_uso.to_file(output_fp)
 
 En este caso no se indica el parámetro `driver`, ya que GeoPandas deduce el formato a partir de la extensión del archivo (`.geojson`).
 
-### Evitar reemplazos
+### Evitar reemplazos {#sec-avoid-updates}
 
 Existe un problema con el código anterior. Cada vez que se ejecute el programa, la nueva capa se sobrescribe en la base de datos. Se puede evitar añadiendo el siguiente bloque condicional:
 
@@ -510,7 +510,7 @@ for index, row in usos_suelo[:5].iterrows():
     print(f"Polygon area at index {index} is: {poly_area:.3f}")
 ```
 
-El método `iterrows()` permite recorrer las filas de una tabla de forma similar a como `enumerate()` recorría las listas (ver [05_loops_inputs.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops_inputs.ipynb)). Devuelve las filas una a una como pares `(índice, fila)`, donde el primer valor es el índice de la fila, y el segundo un objeto `pandas.Series` con los valores de la fila. Además, se extraen los cinco primeros valores de la tabla utilizando *slicing* (`[:5]`).
+El método `iterrows()` permite recorrer las filas de una tabla de forma similar a como `enumerate()` recorría las listas (ver [05_loops.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops.ipynb)). Devuelve las filas una a una como pares `(índice, fila)`, donde el primer valor es el índice de la fila, y el segundo un objeto `pandas.Series` con los valores de la fila. Además, se extraen los cinco primeros valores de la tabla utilizando *slicing* (`[:5]`).
 
 La segunda línea llama al atributo `area`, una propiedad que tienen los objetos `MultiPolygon`. El área se calcula en función del **sistema de coordenadas de la tabla**. Es decir, que si es un sistema proyectado (por ejemplo, UTM) el área será calculada en metros cuadrados.
 
@@ -580,7 +580,7 @@ print(f"¿Capa eliminada? {new_layer_name not in updated_layers}")
 Estas líneas realizan tres operaciones:
 
 1. `remove()` elimina la capa `new_layer_name` de la base de datos guardada en `parque_agua_fp`.
-2. `gpd.list_layers()` vuelve a leer las capas de la base de datos. No sirve la variable `available_layers`, ya que se creó **antes** de eliminar la capa y todavía la incluye. Igual que en el @sec-vectors, se selecciona la columna `name` y se accede a sus valores con `.values`, para que `in` busque entre los nombres de las capas y no en el índice.
+2. `gpd.list_layers()` vuelve a leer las capas de la base de datos. No sirve la variable `available_layers`, ya que se creó **antes** de eliminar la capa y todavía la incluye. Igual que en la @sec-avoid-updates, se selecciona la columna `name` y se accede a sus valores con `.values`, para que `in` busque entre los nombres de las capas y no en el índice.
 3. `print()` muestra el resultado de la condición `new_layer_name not in updated_layers`: `True` si la capa ya no está en la base de datos y `False` si sigue en ella.
 
 Esta función trabaja directamente con las funciones espaciales de GDAL, que si que cuentan con funciones para eliminar tablas de bases de datos. Con esto se ha visto una de las ventajas de Python, permitir la creación de herramientas propias para solucionar problemas concretos.
@@ -616,7 +616,7 @@ ornamental = ornamental.merge(
 
 Las primeras líneas importan la clase `Path` del módulo `pathlib`, incluido por defecto en Python, y la librería `geopandas`. Ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb), en concreto la sección *Rutas de archivos con pathlib*.
 
-En lugar de escribir la ruta completa como texto (r"D:\..."), se utiliza un objeto Path, que construye la ruta a partir del directorio de trabajo. Esto permite que el código funcione en cualquier ordenador.
+En lugar de escribir la ruta completa como texto (`r"D:\..."`), se utiliza un objeto Path, que construye la ruta a partir del directorio de trabajo. Esto permite que el código **funcione en cualquier ordenador**.
 
 La ruta a la base de datos se construye con `Path.cwd() / "data" / "parque_agua_v2.gdb"`:
 
@@ -644,7 +644,9 @@ El método `merge()` se aplica sobre la tabla de la izquierda (`ornamental`) y r
 
 Los dos parámetros son necesarios porque el identificador no se escribe igual en las dos tablas. Si las columnas tuvieran el mismo nombre, bastaría con el parámetro `on`. Además, ambas columnas deben contener el mismo tipo de dato, algo que puede comprobarse en la salida de `info()` (ver @sec-filter-tables).
 
-Por defecto, `merge()` conserva solo las filas cuyo identificador aparece en las dos tablas. Si una columna con el mismo nombre existe en ambas tablas, la tabla resultante incluye las dos, añadiendo los sufijos `_x` (izquierda) y `_y` (derecha).
+Por defecto, `merge()` conserva solo las filas cuyo identificador aparece en las dos tablas. Si se consulta la [documentación oficial de la función](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html), el parámetro `how` marca este comportamiento y su valor por defecto es `inner`. Se puede cambiar incluyendo una de las claves disponibles.
+
+Si una columna con el mismo nombre existe en ambas tablas, la tabla resultante incluye las dos, añadiendo los sufijos `_x` (izquierda) e `_y` (derecha).
 
 El orden de las tablas importa. Como la tabla de la izquierda es un `GeoDataFrame`, el resultado conserva la columna `geometry` y sigue siendo un `GeoDataFrame`. El resultado se guarda en la misma variable `ornamental`, sustituyendo a la tabla original.
 
