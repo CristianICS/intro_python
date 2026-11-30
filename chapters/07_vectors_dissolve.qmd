@@ -11,7 +11,7 @@ Cambia con respecto a la sección anterior. Ahora se proporcionan los códigos `
 ```text
 > c:\...\geopandas_dissolve.py(18)<module>()
 -> breakpoint()
-(Pdb) 
+(Pdb)
 ```
 
 Este es el modo [Pdb](https://docs.python.org/3/library/pdb.html), muy útil para depurar código de Python. Se inicia con la función de la línea 18, `breakpoint()`. Una vez que llega aquí, se termina la ejecución del programa y comienza un modo interactivo que permite trabajar con las variables creadas hasta que se inicia este modo.
@@ -39,7 +39,9 @@ Se abre el archivo `geopandas_download_data.py` en VSCodium. En las primeras lí
 
 ::: {.callout-note}
 
-Se recomienda incluir las constantes al inicio del código, ya que sirven como opciones generales que permiten modificar el comportamiento del programa de forma eficaz. Por ejemplo, para cambiar el sistema de coordenadas en el que se exportan las capas, basta con modificar `OUT_CRS` al principio del código.
+Se recomienda incluir las constantes al inicio del código, ya que sirven como opciones generales que permiten modificar el comportamiento del programa de forma eficaz. Por ejemplo, para cambiar la extensión de los archivos vectoriales con la que se exportan las capas, basta con modificar `SPAIN_BBOX` al principio del código.
+
+Las capas de Natural Earth se descargan en el sistema de coordenadas EPSG:4326, por lo que las coordenadas de esta constante deben de ser grados (latitud y longitud).
 
 :::
 
@@ -51,13 +53,13 @@ El resto del código es una serie de funciones que permiten descargar los datos 
 
 En el panel de *Outline* se puede comprobar que hay funciones que empiezan con un guión bajo (`_`). Esta es otra convención que marca las funciones internas, o lo que es lo mismo, que no se exportan nunca del módulo, en este caso de `geopandas_download_data.py`. Las funciones que se van a utilizar durante esta sección para descargar los datos son las que no tienen un guión bajo delante. El resto son funciones que permiten realizar procesos intermedios.
 
-Las funciones permiten filtrar los datos y descargar solamente los vectores que pertenecen a España, ya sea con un atributo o con su área (*bounding box* o BBOX).
+Las funciones permiten filtrar los datos y descargar solamente los vectores que pertenecen a España, ya sea con un atributo o con su extensión (*bounding box* o BBOX).
 
 ## Programa
 
-La operación se aplica mediante el programa `geopandas_dissolve.py`, dentro de la carpeta `python`. Se utiliza la capa de provincias de Natural Earth para unir o disolver los polígonos en función de su atributo "Comunidad Autónoma". 
+La operación se aplica mediante el programa `geopandas_dissolve.py`, dentro de la carpeta `python`. Se utiliza la capa de provincias de Natural Earth para unir o disolver los polígonos en función de su atributo "Comunidad Autónoma".
 
-Al abrirlo, vuelven a verse los mismos elementos que en el código de la sección anterior:
+Al abrir el programa, vuelven a verse los mismos elementos que en el código de la sección anterior:
 
 - Un comentario *docstring* o de documentación, con información sobre el programa.
 - La importación de una serie de módulos. Tal y como se explica en el cuaderno [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb), se dividen en tres bloques mediante una línea en blanco:
@@ -100,7 +102,7 @@ La línea anterior tendría que devolver la ruta a la carpeta donde se guarda el
 Path.cwd()
 ```
 
-Las rutas no coinciden, y es que `Path.cwd()` (o el equivalente `getwd()` en R) devuelve el directorio de trabajo (ver @sec-vector-maps), es decir, la dirección de la terminal donde se está ejecutando el programa (o el cuaderno en JupyterLab). Hay que tener en cuenta este hecho antes de utilizar la función o podrían producirse resultados inesperados, como guardar un archivo en una dirección distinta a la esperada.
+Las rutas no coinciden, y es que `Path.cwd()` (o el equivalente `getwd()` en R) devuelve el directorio de trabajo (ver @sec-db-path), es decir, la dirección de la terminal donde se está ejecutando el programa (o el cuaderno en JupyterLab). Hay que tener en cuenta este hecho antes de utilizar la función o podrían producirse resultados inesperados, como guardar un archivo en una dirección distinta a la esperada.
 
 ::: {.callout-note}
 
@@ -118,11 +120,11 @@ Se recomienda probar las rutas dentro del modo Pdb antes de escribir el resultad
 
 Una vez modificadas las rutas, se elimina o se comenta la primera llamada a `breakpoint()` y se ejecuta de nuevo el programa. El modo Pdb se inicia ahora en la segunda llamada, justo después de dos nuevas instrucciones.
 
-La primera, `OUT_DIR.mkdir(exist_ok=True)`, crea la carpeta guardada en `OUT_DIR`. `mkdir()` (de *make directory*) es un método de los objetos `Path`. Al situar el cursor encima del método en VSCodium aparece una ventana con su documentación (@fig-mkdir-help).
+La primera, `OUT_DIR.mkdir(exist_ok=True)`, crea la carpeta guardada en `OUT_DIR`. La función `mkdir()` (de *make directory*) es un método de los objetos `Path`. Al situar el cursor encima del método en VSCodium aparece una ventana con su documentación (@fig-mkdir-help).
 
 ![Documentación del método `mkdir()` en VSCodium.](../images/book/mkdir_method_help.png){#fig-mkdir-help}
 
-La ventana muestra los parámetros del método junto a su valor por defecto. El parámetro `exist_ok` vale `False`, lo que significa que el método devuelve un error si la carpeta ya existe. Con `exist_ok=True`, el programa continúa sin errores en ese caso. Es lo que ocurre en este ejemplo a partir de la segunda ejecución: la primera vez se crea la carpeta `outputs` dentro de `python`, y en las siguientes ya existe.
+La ventana muestra los parámetros del método junto a su valor por defecto. El parámetro `exist_ok` es `False`, lo que significa que el método devuelve un error si la carpeta ya existe. Con `exist_ok=True`, el programa continúa sin errores aunque exista la carpeta. Es lo que ocurre en este ejemplo a partir de la segunda ejecución: la primera vez se crea la carpeta `outputs` dentro de `python`, y en las siguientes ya existe.
 
 La segunda instrucción, `load_provinces(DATA_DIR)`, utiliza una de las funciones del módulo `geopandas_download_data.py` (ver la @sec-download-data). Recibe la carpeta donde se guardan los datos y devuelve la capa de provincias de España. La primera vez que se ejecuta, la consola muestra el mensaje `Downloading 'provincias' (first run only)...` y se crea el archivo `provincias.gpkg` dentro de `DATA_DIR`. En las siguientes ejecuciones, la capa se lee directamente desde ese archivo, sin necesidad de conexión a internet.
 
@@ -200,7 +202,7 @@ La siguiente línea, `esp.plot("ccaa")`, crea un mapa coloreado según la comuni
 plt.show()
 ```
 
-`plt` es el nombre abreviado con el que se ha importado el módulo `matplotlib.pyplot` al inicio del programa (`import matplotlib.pyplot as plt`). Su función `show()` abre una ventana con el mapa. El programa queda en pausa hasta que se cierra esta ventana. Si se elimina el comentario de la línea `# plt.show()`, el mapa se mostrará en cada ejecución.
+Los ejes del mapa se corresponden con la longitud y latitud incluidas dentro del filtro espacial (`.cx[]`). `plt` es el nombre abreviado con el que se ha importado el módulo `matplotlib.pyplot` al inicio del programa (`import matplotlib.pyplot as plt`). Su función `show()` abre una ventana con el mapa. El programa queda en pausa hasta que se cierra esta ventana. Si se elimina el comentario de la línea `# plt.show()`, el mapa se mostrará en cada ejecución.
 
 Para confirmar que las Islas Canarias ya no forman parte de la capa, se consultan de nuevo los valores únicos de la columna `ccaa`:
 
@@ -270,7 +272,11 @@ Se comprueba el resultado en el modo Pdb:
 ```python
 ccaa.head()
 ccaa.shape
+esp.info()
+ccaa.info()
 ```
+
+Las dos llamadas al método `info()` permiten comprobar que la nueva columna `provincia`, que antes tenía un tipo de dato de texto (`str`), ha sido transformada a número entero tras el cálculo efectuado por `dissolve()` (`int64`).
 
 La tabla tiene ahora una fila por comunidad autónoma. Los nombres de las comunidades aparecen a la izquierda de la tabla, en una posición distinta a la del resto de columnas. Esto se debe a que `dissolve()` convierte la columna `by` en el **índice** de la tabla (ver @sec-read-vectors). Hasta ahora, el índice eran números consecutivos (0, 1, 2...). Puede consultarse con:
 

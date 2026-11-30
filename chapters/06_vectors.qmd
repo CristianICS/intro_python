@@ -612,7 +612,7 @@ ornamental = ornamental.merge(
 )
 ```
 
-### Ruta a la base de datos
+### Ruta a la base de datos {#sec-db-path}
 
 Las primeras líneas importan la clase `Path` del módulo `pathlib`, incluido por defecto en Python, y la librería `geopandas`. Ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb), en concreto la sección *Rutas de archivos con pathlib*.
 
