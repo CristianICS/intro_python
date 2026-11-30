@@ -1,0 +1,6 @@
+/* Part titles in the sidebar */
+.sidebar-item-section > .sidebar-item-container .menu-text,
+.sidebar-item-section > .sidebar-item-container > a.sidebar-item-toggle,
+.sidebar-item-text.sidebar-link.sidebar-item-section .menu-text {
+  color: #223d71;
+}

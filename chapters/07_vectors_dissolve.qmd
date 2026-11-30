@@ -9,12 +9,12 @@ La mayoría de los métodos de GeoPandas que se vieron en la sección anterior (
 Cambia con respecto a la sección anterior. Ahora se proporcionan los códigos `.py` que realizarán las funciones, pero con llamadas a la función `breakpoint()`. Al ejecutar el programa la consola muestra el siguiente texto:
 
 ```text
-> c:\...\geopandas_dissolve.py(18)<module>()
+> c:\...\geopandas_dissolve.py(N)<module>()
 -> breakpoint()
 (Pdb)
 ```
 
-Este es el modo [Pdb](https://docs.python.org/3/library/pdb.html), muy útil para depurar código de Python. Se inicia con la función de la línea 18, `breakpoint()`. Una vez que llega aquí, se termina la ejecución del programa y comienza un modo interactivo que permite trabajar con las variables creadas hasta que se inicia este modo.
+Este es el modo [Pdb](https://docs.python.org/3/library/pdb.html), muy útil para depurar código de Python. Se inicia al llegar a la primera llamada a la función `breakpoint()`. En la primera línea del mensaje, `N` representa el número de línea del programa en el que se encuentra esa llamada. Una vez que llega aquí, se termina la ejecución del programa y comienza un modo interactivo que permite trabajar con las variables creadas hasta que se inicia este modo.
 
 El modo Pdb puede terminarse escribiendo `q` y pulsando enter. También acaba la ejecución del programa, es decir, que ninguna de las líneas que siguen a `breakpoint()` es ejecutada.
 
@@ -72,7 +72,7 @@ Además, aparece un nuevo elemento: `__file__`. Esta es una de las constantes qu
 
 ### Guardar la ruta raíz (ROOT)
 
-Se ejecuta el programa `geopandas_dissolve.py`. Se inicia el modo de depuración o Pdb, y puede accederse a las constantes definidas entre las líneas 13 y 16.
+Se ejecuta el programa `geopandas_dissolve.py`. Se inicia el modo de depuración o Pdb, y puede accederse a las constantes definidas al inicio del programa, justo antes de la primera llamada a `breakpoint()`.
 
 Se escribe la siguiente línea en la consola, a continuación del texto `(Pdb)`:
 

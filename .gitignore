@@ -20,3 +20,4 @@ python/outputs/
 python/performance.py
 python/geopandas_intro.py
 python/geopandas_merge.py
+python/raster_figure.py

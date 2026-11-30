@@ -16,6 +16,8 @@ DATA_DIR = ROOT / "data"
 OUT_DIR = ROOT / "python" / "outputs"
 CRS_UTM30 = "EPSG:25830"
 
+print(f"Variable __name__ from the module: {__name__}")
+
 
 def main():
     OUT_DIR.mkdir(exist_ok=True)

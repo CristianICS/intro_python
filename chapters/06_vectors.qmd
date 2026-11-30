@@ -625,7 +625,7 @@ La ruta a la base de datos se construye con `Path.cwd() / "data" / "parque_agua_
 
 `gpd.list_layers()` guarda en la variable `parque_layers` la tabla con las capas de la base de datos, como se vio al inicio del capítulo. Después, `gpd.read_file()` lee las dos tablas que se van a unir: `Ornamental` e `InfoOrnamental`.
 
-### Unir las tablas
+### Unir las tablas {#sec-union}
 
 La última instrucción realiza la unión:
 

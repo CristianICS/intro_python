@@ -43,7 +43,11 @@ book:
         - chapters/07_vectors_dissolve.qmd
         - chapters/08_vectors_spatial_rel.qmd
 
-    - chapters/99_references.qmd
+    - part: "Datos ráster [M3]"
+      chapters:
+        - chapters/09_raster.qmd
+
+    - chapters/references.qmd
 
   # appendices:
     # - appendix-a.qmd
@@ -55,6 +59,7 @@ format:
     theme:
       light: cosmo
       # dark: darkly
+    css: style/parts.css
     font-size: 0.8em
     line-height: 1.7
     toc-expand: 2

@@ -32,9 +32,52 @@ if __name__ == "__main__":
 `__name__` es una variable especial que Python crea en cada módulo, igual que `__file__` (ver el @sec-dissolve). Como el método `__init__()` o el atributo `__class__.__name__` del cuaderno 09, su nombre empieza y termina con doble guion bajo, la marca de los nombres que Python utiliza internamente. Su valor depende de cómo se utilice el archivo:
 
 - Si se ejecuta directamente (con el botón *Run* de VSCodium o con `python geopandas_spatial_relationships.py`), vale `"__main__"`.
-- Si se importa desde otro programa, vale el nombre del módulo. Por ejemplo, dentro de `geopandas_download_data.py` vale `"geopandas_download_data"`.
+- Si se importa desde otro programa, vale el nombre del módulo, es decir, el nombre del archivo sin la extensión `.py`. Por ejemplo, `"geopandas_spatial_relationships"`.
 
 Por lo tanto, la condición `__name__ == "__main__"` es `True` solo cuando se ejecuta el archivo, y `main()` no se llama al importarlo. Las funciones y constantes del módulo quedan disponibles igualmente para otros programas.
+
+#### Ejemplo: ejecutar o importar el módulo
+
+Para observar esta diferencia, `geopandas_spatial_relationships.py` incluye, después de las constantes y fuera de `main()`, la siguiente instrucción:
+
+```python
+print(f"Variable __name__ from the module: {__name__}")
+```
+
+Al encontrarse fuera de la función `main()`, se ejecuta siempre que Python lee el archivo, tanto si se ejecuta como si se importa.
+
+**1. Ejecutar el módulo directamente.** Se abre `geopandas_spatial_relationships.py` y se ejecuta con el botón *Run*. La primera línea que aparece en la consola es:
+
+```
+Variable __name__ from the module: __main__
+```
+
+A continuación, se llama a `main()` y el programa realiza todas las operaciones de la sección.
+
+**2. Importar el módulo desde otro programa.** La carpeta `python` contiene un segundo archivo, `test_main.py`, con este código:
+
+```python
+from geopandas_spatial_relationships import OUT_DIR
+
+print(OUT_DIR)
+print(__name__)
+```
+
+La primera línea importa la constante `OUT_DIR` del módulo `geopandas_spatial_relationships`. Las dos siguientes muestran su valor y el de `__name__` dentro de `test_main.py`. Se abre `test_main.py` y se ejecuta con el botón *Run* (o, desde la terminal situada en la carpeta `python`, con `python test_main.py`). La consola muestra:
+
+```
+Variable __name__ from the module: geopandas_spatial_relationships
+<OUT_DIR> path
+__main__
+```
+
+Cada línea tiene una explicación:
+
+1. Al importar el módulo, Python lo ejecuta completo, por lo que aparece el mensaje del `print()` situado fuera de `main()`. Esta vez, `__name__` vale `"geopandas_spatial_relationships"`, el nombre del módulo.
+2. La constante `OUT_DIR` está disponible en `test_main.py`. La ruta mostrada depende de la ubicación de la carpeta del curso en cada ordenador.
+3. En `test_main.py`, que es el archivo ejecutado, `__name__` vale `"__main__"`.
+
+En cambio, no se descarga ningún dato ni se abre ningún mapa: la condición `__name__ == "__main__"` es `False` dentro del módulo importado y `main()` no se llama.
 
 Esta estructura no forma parte de la [PEP 8](https://peps.python.org/pep-0008/), pero es compatible con sus recomendaciones: las importaciones (ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb)) y las constantes quedan al inicio del archivo, fuera de cualquier función, y las instrucciones del programa se separan de las definiciones.
 
@@ -44,7 +87,7 @@ Todas las líneas que forman parte de `main()` están sangradas con cuatro espac
 
 :::
 
-Para comprobar el valor de `__name__`, se descomenta la primera llamada a `breakpoint()` (línea 30) y se ejecuta el programa. Después, se escribe en el modo Pdb:
+También puede comprobarse el valor de `__name__` en el modo Pdb. Para ello, se descomenta la primera llamada a `breakpoint()` en `geopandas_spatial_relationships.py` y se ejecuta el programa. Después, se escribe en el modo Pdb:
 
 ```python
 __name__
@@ -133,7 +176,7 @@ En resumen, `union_all()` se usa cuando solo interesa la forma resultante, por e
 
 ### Comparar el antes y el después
 
-Se descomentan las líneas `plt.show()` y `sys.exit()` (líneas 59 y 60) y se ejecuta el programa. Se abre una ventana con dos mapas: los ríos originales a la izquierda y los recortados a la derecha.
+Se descomentan la primera llamada a `sys.exit()` y la línea `plt.show()` situada justo encima, y se ejecuta el programa. Se abre una ventana con dos mapas: los ríos originales a la izquierda y los recortados a la derecha.
 
 - `fig, axs = plt.subplots(1, 2)` crea una figura con una fila y dos columnas de áreas de dibujo. En el @sec-dissolve, `plt.subplots()` devolvía un solo `ax`; ahora `axs` contiene dos, a los que se accede por su posición, igual que en una lista: `axs[0]` y `axs[1]`.
 - `esp_limits = esp_provinces.dissolve()` une todas las provincias sin agrupar. Se utiliza `dissolve()` porque el resultado tiene que dibujarse con `plot()`, un método de los `GeoDataFrame` que no tienen las geometrías de Shapely.
@@ -155,7 +198,7 @@ cities = cities.drop(columns="index_right")
 
 - Las dos capas: la primera (`cities`) conserva sus geometrías y recibe las columnas de la segunda (`esp_provinces`).
 - `predicate`: relación espacial que debe cumplirse. Con `"within"`, cada ciudad se une a la provincia que la contiene. Otras opciones son `"intersects"` (se tocan o se solapan) o `"contains"` (contiene).
-- `how`: qué filas se conservan. Con `"inner"`, solo las ciudades que cumplen la relación. Las ciudades de las Islas Canarias se descartan, ya que la capa de provincias no las incluye desde el filtro con `cx`. Con `"left"` se conservarían todas, con valores vacíos en las columnas de la provincia.
+- `how`: qué filas se conservan. Con `"inner"`, solo las ciudades que cumplen la relación. Las ciudades de las Islas Canarias se descartan, ya que la capa de provincias no las incluye desde el filtro con `cx`. Con `"left"` se conservarían todas, con valores vacíos en las columnas de la provincia. Es el mismo parámetro que se vio en la función `merge()` (@sec-union).
 
 `sjoin()` añade también la columna `index_right`, con el índice de la provincia unida. Como no se necesita, se elimina con el método `drop()`.
 
