@@ -3,6 +3,7 @@ _book/
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
+*.tif
 data/*.gpkg
 /images/presentation
 /notebooks/solved_exercises
