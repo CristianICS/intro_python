@@ -1,0 +1,689 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="121.46729mm"
+   height="132.01283mm"
+   viewBox="0 0 121.46729 132.01283"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (732a01da63, 2022-12-09)"
+   sodipodi:docname="geotransform_matrix.svg"
+   inkscape:export-filename="geotransform_matrix.png"
+   inkscape:export-xdpi="150"
+   inkscape:export-ydpi="150"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="0.7385171"
+     inkscape:cx="-81.243887"
+     inkscape:cy="158.42558"
+     inkscape:window-width="1920"
+     inkscape:window-height="1009"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-32.836256,-8.1532751)">
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.7, 1.4;stroke-dashoffset:0;stroke-opacity:1"
+       d="M 55.672649,44.220723 H 40.788536"
+       id="path1262"
+       sodipodi:nodetypes="cc" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.7, 1.4;stroke-dashoffset:0;stroke-opacity:1"
+       d="M 55.672649,33.580855 H 40.788536"
+       id="path1625"
+       sodipodi:nodetypes="cc" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0.7, 1.4;stroke-dashoffset:0;stroke-opacity:1"
+       d="M 55.672649,133.2789 V 119.71154"
+       id="path1625-8"
+       sodipodi:nodetypes="cc" />
+    <g
+       id="g475"
+       transform="translate(24.259706,-69.917528)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect454"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect456"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect458"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect460"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect462"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect464"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect466"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect477"
+       width="10.639868"
+       height="10.639868"
+       x="55.672649"
+       y="44.220722" />
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect479"
+       width="10.639868"
+       height="10.639868"
+       x="66.312515"
+       y="44.220722" />
+    <rect
+       style="fill:#999999;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect481"
+       width="10.639868"
+       height="10.639868"
+       x="76.952385"
+       y="44.220722" />
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect483"
+       width="10.639868"
+       height="10.639868"
+       x="87.592255"
+       y="44.220722" />
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect485"
+       width="10.639868"
+       height="10.639868"
+       x="98.232124"
+       y="44.220722" />
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect487"
+       width="10.639868"
+       height="10.639868"
+       x="108.87199"
+       y="44.220722" />
+    <rect
+       style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       id="rect489"
+       width="10.639868"
+       height="10.639868"
+       x="119.51186"
+       y="44.220722" />
+    <g
+       id="g507"
+       transform="translate(24.259706,-48.637788)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect493"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect495"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect497"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect499"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect501"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect503"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect505"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <g
+       id="g523"
+       transform="translate(24.259706,-37.997918)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect509"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect511"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect513"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect515"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect517"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect519"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect521"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <g
+       id="g539"
+       transform="translate(24.259706,-27.358048)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect525"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect527"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect529"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect531"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect533"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect535"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect537"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <g
+       id="g555"
+       transform="translate(24.259706,-16.718178)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect541"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect543"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect545"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect547"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect549"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect551"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect553"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <g
+       id="g571"
+       transform="translate(24.259706,-6.078308)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect557"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect559"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect561"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect563"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect565"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect567"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect569"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <g
+       id="g587"
+       transform="translate(24.259706,4.561562)"
+       style="stroke:#808080">
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect573"
+         width="10.639868"
+         height="10.639868"
+         x="31.412943"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect575"
+         width="10.639868"
+         height="10.639868"
+         x="42.052811"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect577"
+         width="10.639868"
+         height="10.639868"
+         x="52.69268"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect579"
+         width="10.639868"
+         height="10.639868"
+         x="63.33255"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect581"
+         width="10.639868"
+         height="10.639868"
+         x="73.97242"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect583"
+         width="10.639868"
+         height="10.639868"
+         x="84.612289"
+         y="103.49838" />
+      <rect
+         style="fill:none;stroke:#808080;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round"
+         id="rect585"
+         width="10.639868"
+         height="10.639868"
+         x="95.252159"
+         y="103.49838" />
+    </g>
+    <circle
+       style="fill:none;stroke:#000000;stroke-width:0.700001;stroke-linecap:round;stroke-linejoin:round"
+       id="path641"
+       cx="55.672649"
+       cy="33.580856"
+       r="3.9408927" />
+    <circle
+       style="fill:#000000;stroke:none;stroke-width:0.700002;stroke-linecap:round;stroke-linejoin:round"
+       id="circle1178"
+       cx="55.672649"
+       cy="33.580856"
+       r="1.3028345" />
+    <circle
+       style="fill:none;stroke:#000000;stroke-width:0.700001;stroke-linecap:round;stroke-linejoin:round"
+       id="path641-0"
+       cx="76.952385"
+       cy="44.220726"
+       r="3.9408927" />
+    <circle
+       style="fill:#000000;stroke:none;stroke-width:0.700002;stroke-linecap:round;stroke-linejoin:round"
+       id="circle1178-6"
+       cx="76.952385"
+       cy="44.220726"
+       r="1.3028345" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       d="M 44.332781,25.586347 V 139.07826"
+       id="path1234" />
+    <path
+       style="fill:#000000;stroke:#000000;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       d="M 146.67817,129.95838 H 33.186256"
+       id="path1236" />
+    <text
+       xml:space="preserve"
+       style="font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="40.170444"
+       y="23.603029"
+       id="text1292"><tspan
+         sodipodi:role="line"
+         id="tspan1290"
+         style="stroke:none;stroke-width:0.7"
+         x="40.170444"
+         y="23.603029">y</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="132.6763"
+       y="40.89481"
+       id="text1292-0"><tspan
+         sodipodi:role="line"
+         id="tspan507"
+         x="132.6763"
+         y="40.89481">Fila 0</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="75.692192"
+       y="125.49792"
+       id="text1292-0-2"><tspan
+         sodipodi:role="line"
+         id="tspan1939"
+         x="75.692192"
+         y="125.49792">Col 2</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="149.50052"
+       y="134.33293"
+       id="text1292-9"><tspan
+         sodipodi:role="line"
+         id="tspan1321"
+         x="149.50052"
+         y="134.33293">x</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="38.905155"
+       y="128.45532"
+       id="text1292-9-2"><tspan
+         sodipodi:role="line"
+         id="tspan1471"
+         x="38.905155"
+         y="128.45532">0</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="34.582363"
+       y="36.322632"
+       id="text1292-9-2-45"><tspan
+         sodipodi:role="line"
+         id="tspan1252"
+         x="34.582363"
+         y="36.322632">9</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="53.804375"
+       y="140.16611"
+       id="text1292-9-2-45-0"><tspan
+         sodipodi:role="line"
+         id="tspan1250"
+         x="53.804375"
+         y="140.16611">1</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="132.6763"
+       y="51.536053"
+       id="text1430"><tspan
+         sodipodi:role="line"
+         id="tspan509"
+         x="132.6763"
+         y="51.536053">Fila 1</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="138.19759"
+       y="62.443138"
+       id="text1436"><tspan
+         sodipodi:role="line"
+         id="tspan1438"
+         x="138.19759"
+         y="62.443138">.</tspan><tspan
+         sodipodi:role="line"
+         id="tspan1440"
+         x="138.19759"
+         y="72.144516">.</tspan><tspan
+         sodipodi:role="line"
+         id="tspan1442"
+         x="138.19759"
+         y="81.845886">.</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="46.514202"
+       y="12.005755"
+       id="text1590"><tspan
+         sodipodi:role="line"
+         id="tspan1797"
+         x="46.514202"
+         y="12.005755">Ygeo = GT(3) + Xpixel * GT(4) + Yline * GT(5)</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="59.387348"
+       y="28.540655"
+       id="text1590-0"><tspan
+         sodipodi:role="line"
+         id="tspan1256"
+         x="59.387348"
+         y="28.540655">(1, 9)</tspan></text>
+    <rect
+       style="fill:#b3b3b3;stroke:none;stroke-width:0.700002;stroke-linecap:round;stroke-linejoin:round"
+       id="rect688"
+       width="6.802752"
+       height="6.802752"
+       x="138.10565"
+       y="15.051062"
+       rx="2.7765374"
+       ry="2.7765374" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.29167px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="85.111343"
+       y="19.799194"
+       id="text390"><tspan
+         sodipodi:role="line"
+         id="tspan396"
+         x="85.111343"
+         y="19.799194">Ygeo = 9 + 2 * 0 + 1 * (-1) = 8</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:7.7611px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="34.838852"
+       y="46.962498"
+       id="text746"><tspan
+         sodipodi:role="line"
+         id="tspan1260"
+         x="34.838852"
+         y="46.962498">8</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:#ffffff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;paint-order:stroke fill markers;stroke-dasharray:none"
+       x="54.398674"
+       y="125.49792"
+       id="text1943"><tspan
+         sodipodi:role="line"
+         id="tspan1945"
+         x="54.398674"
+         y="125.49792">Col 0</tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:5.64444px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;stroke:none;stroke-width:0.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"
+       x="69.67601"
+       y="123.76022"
+       id="text2505"><tspan
+         sodipodi:role="line"
+         id="tspan2507"
+         x="69.67601"
+         y="123.76022">...</tspan></text>
+  </g>
+</svg>

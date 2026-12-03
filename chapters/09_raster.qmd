@@ -12,7 +12,7 @@ Un ráster espacial solo se diferencia de una fotografía digital en la informac
 
 ### Sistema de coordenadas (CRS)
 
-La matriz de datos que compone un ráster es un rectángulo de filas y columnas, que no tiene por qué ser cuadrado. Por sí sola, no tiene ninguna posición en el terreno: es el sistema de coordenadas, junto con la geotransformación (ver el siguiente apartado), el que la sitúa sobre él. Al cambiar el CRS de un ráster (reproyectarlo), se crea una nueva matriz ajustada al nuevo sistema y los valores de los píxeles se recalculan (remuestreo).
+La matriz de datos que compone un ráster es un rectángulo de filas y columnas. Por sí sola, no tiene ninguna posición en el terreno: es el sistema de coordenadas, junto con la geotransformación (ver el siguiente apartado), el que la sitúa sobre él. Al cambiar el CRS de un ráster (reproyectarlo), se crea una nueva matriz ajustada al nuevo sistema y los valores de los píxeles se recalculan (remuestreo).
 
 La @fig-comp-crs muestra el mismo ráster representado con cuatro sistemas de coordenadas distintos:
 
@@ -22,9 +22,9 @@ La @fig-comp-crs muestra el mismo ráster representado con cuatro sistemas de co
 
 ![Comparación de la representación de la información ráster (MDT de la península ibérica a 1 km de resolución) y vectorial (provincias) en cuatro sistemas de referencia de coordenadas distintos.](../images/book/crs_comparison.png){#fig-comp-crs}
 
-### Geotransformación
+### Geotransformación {#sec-geotransform}
 
-Es la información que relaciona las coordenadas locales del ráster (filas y columnas) con las coordenadas en el terreno (`x` e `y`, definidas por su CRS). Se compone de 6 parámetros, que definen el origen, el tamaño de píxel y la rotación del ráster en su CRS. GDAL los numera del 0 al 5 y los utiliza en las siguientes fórmulas:
+Es la información que relaciona las coordenadas locales del ráster (filas y columnas) con las coordenadas en el terreno (`x` e `y`, definidas por su CRS). Se compone de 6 parámetros, que definen el origen, el tamaño de píxel y la rotación del ráster en su CRS. [GDAL los numera del 0 al 5](https://gdal.org/en/stable/tutorials/geotransforms_tut.html) y los utiliza en las siguientes fórmulas:
 
 ```text
 Xgeo = GT(0) + Xpixel*GT(1) + Yline*GT(2)
@@ -33,14 +33,20 @@ Ygeo = GT(3) + Xpixel*GT(4) + Yline*GT(5)
 
 - `Xpixel` e `Yline` son la columna y la fila del píxel, y `Xgeo` e `Ygeo`, sus coordenadas en el CRS.
 - `GT(0)` y `GT(3)` son las coordenadas `x` e `y` del origen: la **esquina** superior izquierda del primer píxel, no su centro.
-- `GT(1)` y `GT(5)` son el tamaño del píxel en `x` y en `y`. `GT(5)` suele ser negativo, ya que las filas se numeran de arriba abajo, mientras que la coordenada `y` aumenta hacia el norte.
+- `GT(1)` y `GT(5)` son el tamaño del píxel en `x` y en `y`. `GT(5)` suele ser negativo, ya que las filas se numeran de arriba abajo, mientras que la coordenada `y` aumenta hacia el norte (@fig-geotrans-northup).
 - `GT(2)` y `GT(4)` definen la rotación. En la mayoría de rásteres valen 0.
 
-Gracias a estos 6 números no es necesario guardar las coordenadas de cada píxel: se calculan a partir de su fila y su columna. La geotransformación responde a preguntas como:
+Gracias a estos 6 números **no es necesario guardar las coordenadas de cada píxel**: se calculan a partir de su fila y su columna. Con los parámetros de geotransformación se pueden conocer:
 
-- ¿Cuánta área cubre un píxel?
-- ¿Cuáles son las coordenadas del origen del ráster en su CRS?
-- ¿En qué dirección "crece" el ráster al aumentar los índices de fila y columna?
+- el área de un píxel
+- las coordenadas del origen del ráster en su CRS
+- la dirección en la que "crece" el ráster al aumentar los índices de fila y columna
+
+![Motivo por el que el tamaño del píxel en `y` es negativo. La esquina superior izquierda del ráster está en las coordenadas (1, 9) y cada píxel mide 1 unidad de lado. El píxel gris está en la fila 1 y la columna 2 (se empieza a contar en 0). Al bajar una fila, la coordenada `y` disminuye 1, por lo que la esquina superior izquierda de este píxel está en `y = 8`. Si `GT(5)` fuera positivo, el resultado sería 10, por encima del límite superior del ráster.](../images/book/geotransform_matrix.png){#fig-geotrans-northup}
+
+::: {.callout-note}
+En el hemisferio sur, `GT(5)` también suele ser negativo, ya que la coordenada `y` sigue aumentando hacia el norte. Por ejemplo, con un tamaño de píxel de 0.5$^\circ$, al bajar una fila desde la latitud -30$^\circ$ se llega a -30.5$^\circ$, más al sur. `GT(5)` es positivo cuando la primera fila del ráster es la situada más al sur, algo poco habitual.
+:::
 
 ### Extensión
 
@@ -71,9 +77,9 @@ La `u` inicial (de *unsigned*, sin signo) indica que solo se admiten valores pos
 
 ### Valor NoData
 
-Algunos píxeles no contienen información válida: zonas fuera del área de estudio, nubes eliminadas de una imagen o errores del sensor. Como la matriz debe tener un valor en todos sus píxeles, a estos se les asigna un valor especial, el valor **NoData** (sin dato), que se guarda en los metadatos del archivo. Los SIG y `rasterio` lo utilizan para excluir esos píxeles de los cálculos y mostrarlos transparentes en los mapas.
+Algunos píxeles no contienen información válida: zonas fuera del área de estudio, nubes eliminadas de una imagen o errores del sensor. Como **la matriz debe tener un valor en todos sus píxeles**, a estos se les asigna un valor especial, el valor `NoData` (sin dato), que se guarda en los metadatos del archivo. Los SIG y `rasterio` lo utilizan para excluir esos píxeles de los cálculos y mostrarlos transparentes en los mapas.
 
-El valor NoData debe ser imposible para los datos reales y compatible con el tipo de dato. Son habituales `-9999` en tipos con signo, `0` o `255` en `uint8`, y `NaN` (*Not a Number*, no es un número) en tipos decimales. Si el archivo no define el valor NoData, esos píxeles se tratan como datos reales y alteran resultados como la media o el mínimo.
+El valor `NoData` dentro de la matriz debe ser *imposible* de obtener en la escala que contiene los datos reales y compatible con el tipo de dato. Son habituales `-9999` en tipos con signo, `0` o `255` en `uint8`, y `NaN` (*Not a Number*, no es un número) en tipos decimales. Si el archivo no define el valor `NoData`, esos píxeles se tratan como datos reales y alteran resultados como la media o el mínimo.
 
 ## Propiedades de un ráster con rasterio {#sec-raster-properties}
 
@@ -156,7 +162,7 @@ transform.to_gdal()
 | Rotación | `GT(4)` | `transform.d` | `0.0` |
 | Tamaño del píxel en `y` | `GT(5)` | `transform.e` | `-0.0090...` |
 
-Los dos parámetros de rotación valen `0`, el caso más habitual: las filas del ráster siguen la dirección este-oeste y las columnas, la norte-sur. El tamaño del píxel en `y` es **negativo**, ya que las filas se numeran de arriba abajo mientras que la latitud aumenta hacia el norte: al avanzar una fila, la coordenada `y` disminuye.
+Los dos parámetros de rotación valen `0`, el caso más habitual: las filas del ráster siguen la dirección este-oeste y las columnas, la norte-sur. El tamaño del píxel en `y` es **negativo**, ya que las filas se numeran de arriba abajo mientras que la latitud aumenta hacia el norte: al avanzar una fila, la coordenada `y` disminuye (ver @sec-geotransform).
 
 #### Extensión
 
@@ -167,7 +173,7 @@ bounds
 bounds.left
 ```
 
-`bounds` es un objeto `BoundingBox` con las coordenadas de los cuatro límites del ráster: `left` (oeste), `bottom` (sur), `right` (este) y `top` (norte). Cada valor se consulta con un punto ya que son atributos del objeeto. `bounds.left` coincide con `transform.c`, el origen de la geotransformación.
+`bounds` es un objeto `BoundingBox` con las coordenadas de los cuatro límites del ráster: `left` (oeste), `bottom` (sur), `right` (este) y `top` (norte). Cada valor se consulta con un punto ya que son atributos del objeto. `bounds.left` coincide con `transform.c`, el origen de la geotransformación.
 
 La extensión no coincide exactamente con `SPAIN_BBOX`: el servicio WCS solo devuelve el área en la que dispone de datos.
 
@@ -187,7 +193,7 @@ En un CRS geográfico, el tamaño del píxel en el terreno **no es constante**. 
 
 ### Dimensiones, bandas, tipo de dato y NoData
 
-Se vuelve a comentar la llamada anterior, se descomenta la tercera y se ejecuta el programa. La consola imprime el número de filas, columnas y bandas, el tipo de dato y el valor NoData. Se comprueba en el modo Pdb:
+Se vuelve a comentar la llamada anterior, se descomenta la tercera y se ejecuta el programa. La consola imprime el número de filas, columnas y bandas, el tipo de dato y el valor `NoData`. Se comprueba en el modo Pdb:
 
 ```python
 src.shape
@@ -216,6 +222,21 @@ elevation.max()
 ```
 
 `elevation` es un `ndarray` (*N-dimensional array*), la matriz de NumPy. Tiene el mismo número de filas y columnas que el ráster y el mismo tipo de dato, pero ya no tiene información espacial: es solo una matriz de números. Los métodos `min()` y `max()` devuelven el valor mínimo y máximo de toda la matriz.
+
+La ventaja de NumPy es la velocidad. Para comprobarla, se guardan los mismos valores en una lista y se mide cuánto se tarda en obtener el mínimo en cada caso. Las listas no tienen el método `min()`, por lo que se utiliza la función `min()` de Python. Se escribe en el modo Pdb:
+
+```python
+import timeit
+values = elevation.flatten().tolist()
+len(values)
+timeit.timeit("elevation.min()", globals=locals(), number=10)
+timeit.timeit("min(values)", globals=locals(), number=10)
+```
+
+- `flatten()` coloca todos los valores de la matriz en una sola fila y `tolist()` la convierte en una lista, con más de 4.6 millones de números.
+- `timeit()` pertenece al módulo `timeit`, incluido por defecto en Python. Ejecuta la instrucción escrita entre comillas el número de veces indicado en `number` y devuelve el tiempo total, en segundos. El parámetro `globals=locals()` le permite utilizar las variables disponibles en ese momento, como `elevation` y `values`.
+
+El tiempo exacto depende del ordenador. En una prueba, las 10 repeticiones tardaron unos 0.0015 segundos con NumPy y 0.59 segundos con la lista: casi 400 veces más. Todos los valores de un `ndarray` tienen el mismo tipo de dato y se guardan seguidos en la memoria, por lo que el código compilado de NumPy los recorre muy rápido. En cambio, cada elemento de una lista es un objeto de Python independiente y debe consultarse de uno en uno.
 
 ::: {.callout-warning}
 
