@@ -47,6 +47,7 @@ book:
       chapters:
         - chapters/09_raster.qmd
         - chapters/10_raster_operations.qmd
+        - chapters/11_rioxarray.qmd
 
     - chapters/references.qmd
 
