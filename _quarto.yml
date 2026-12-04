@@ -46,6 +46,7 @@ book:
     - part: "Datos ráster [M3]"
       chapters:
         - chapters/09_raster.qmd
+        - chapters/10_raster_operations.qmd
 
     - chapters/references.qmd
 

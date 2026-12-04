@@ -1,0 +1,309 @@
+# Operaciones: recorte, reproyección y extracción {#sec-raster-ops}
+
+En este capítulo se presentan tres de las operaciones más habituales con datos ráster: el **recorte** de un ráster con un polígono, la **reproyección** a otro sistema de coordenadas y la **extracción** de los valores de los píxeles en una serie de puntos. Se aplican a un caso práctico: la evolución del índice de vegetación NDVI durante 2026 en un área quemada por el incendio de Riglos (Huesca) y en un área de control a su alrededor[^1].
+
+[^1]: No se utiliza el área total del incendio, reduciendo el tiempo de descarga y procesamiento de las imágenes. Se extrae la zona sureste del perímetro realizado por el servicio [*Emergency Management - On Demand Mapping*](https://mapping.emergency.copernicus.eu/activations/EMSR921/) de Copernicus.
+
+## Conceptos
+
+### Recorte y máscara {#sec-raster-clip}
+
+Recortar un ráster consiste en conservar solo los píxeles de una zona de interés, definida por un polígono. Se distinguen dos resultados:
+
+- **Recorte por extensión**: la matriz se reduce al rectángulo que contiene el polígono (su *bounding box*). El nuevo ráster tiene menos filas y columnas, y su geotransformación cambia, ya que el origen pasa a ser la esquina superior izquierda del rectángulo.
+- **Máscara**: los píxeles situados fuera del polígono, pero dentro del rectángulo, reciben el valor `NoData`. Por sí sola, no cambia las dimensiones de la matriz ni su geotransformación.
+
+En `rasterio`, ambas operaciones se realizan con la función `mask()`, del módulo `rasterio.mask`. Por defecto, solo se aplica la máscara. Con el parámetro `crop=True`, también recorta la extensión (@fig-mask-types-rasterio).
+
+![Comparación entre la máscara (izquierda) y el recorte por extensión con máscara (derecha, `crop=True` en `rasterio`). En ambos casos, los píxeles cuyo centro queda fuera del polígono se enmascaran (en blanco). En el segundo, además, el ráster se reduce al rectángulo que contiene el polígono.](../images/book/raster_mask_types.png){#fig-mask-types-rasterio}
+
+El polígono y el ráster deben estar en el **mismo CRS**. Para conseguirlo, es preferible reproyectar el vector al CRS del ráster que al revés: reproyectar un vector solo recalcula las coordenadas de sus vértices, mientras que reproyectar un ráster modifica los valores de sus píxeles (ver el siguiente apartado).
+
+### Reproyección y remuestreo {#sec-reproject-resampling}
+
+Como se vio en la @sec-reproject, reproyectar un ráster implica crear una nueva matriz, alineada con el nuevo CRS. Los centros de los nuevos píxeles no coinciden con los de los originales, por lo que el valor de cada nuevo píxel se calcula a partir de los píxeles originales más cercanos. El cálculo parte de la nueva malla: para cada nuevo píxel, se busca su posición en el ráster original. Este cálculo se denomina **remuestreo** (*resampling*, @fig-resampling), y se puede realizar con distintos métodos:
+
+| Método | Valor del nuevo píxel | Uso habitual |
+|---|---|---|
+| Vecino más próximo (`nearest`) | El del píxel original más cercano | Datos categóricos: usos del suelo, clasificaciones |
+| Bilineal (`bilinear`) | Media ponderada de los 4 píxeles más cercanos | Datos continuos: elevación, temperatura, NDVI |
+| Cúbica (`cubic`) | Calculado con los 16 píxeles más cercanos | Datos continuos, con un resultado más suave |
+
+En datos categóricos no deben utilizarse los métodos bilineal y cúbico: la media entre la clase 1 ("bosque") y la clase 3 ("urbano") no tiene sentido.
+
+![Reproyección de un ráster con el método del vecino más próximo (giro y cambio de tamaño de píxel exagerados). En la segunda fila se muestran los centros de los nuevos píxeles (puntos negros) y los centros de los píxeles originales más próximos (cruces rojas), de los que toman su valor. Los píxeles cuyo centro queda fuera de la imagen original reciben el valor `NoData` (en blanco).](../images/book/reproyect_image.png){#fig-resampling}
+
+Con el vecino más próximo, los valores de salida ya existen en el ráster original. Sin embargo, cada nuevo píxel toma el valor de un solo píxel original: algunos originales pueden utilizarse varias veces y otros, ninguna. Si los nuevos píxeles son más grandes, se omiten muchos originales; si son más pequeños, la mayoría se repiten. Con los métodos bilineal y cúbico pueden aparecer valores nuevos.
+
+Además de cambiar el CRS, la reproyección permite definir la **malla** de destino: su origen, su resolución y su número de filas y columnas. Si varios rásteres comparten la misma malla, cada fila y columna corresponde al mismo lugar en todos ellos, y pueden compararse píxel a píxel.
+
+### Extracción de valores en puntos
+
+Consiste en obtener el valor del píxel que contiene cada punto, la operación que en el @sec-rasters se realizó para Madrid con `src.index()`. Es la forma habitual de pasar de un ráster a una tabla: cada punto es una fila y el valor del ráster, una nueva columna. Como en el recorte, los puntos y el ráster deben estar en el mismo CRS.
+
+### Índice de vegetación NDVI
+
+Las plantas sanas absorben gran parte de la radiación roja, que utilizan en la fotosíntesis, y reflejan con intensidad la radiación del infrarrojo cercano (NIR, de *Near InfraRed*). El índice de vegetación de diferencia normalizada (NDVI, *Normalized Difference Vegetation Index*) aprovecha este contraste:
+
+$$
+NDVI = \frac{NIR - Rojo}{NIR + Rojo}
+$$
+
+Sus valores van de -1 a 1. El agua tiene valores negativos, el suelo desnudo, cercanos a 0, y la vegetación densa y vigorosa, superiores a 0.6. Tras un incendio, la pérdida de vegetación produce un descenso brusco del NDVI, que se recupera de forma progresiva a medida que la vegetación rebrota.
+
+## Datos
+
+### Perímetro del incendio
+
+El perímetro del incendio de Riglos se proporciona en el archivo `fire_perimeter.geojson`, que debe incluirse en la carpeta `data`.
+
+### Imágenes Sentinel-2
+
+Las imágenes proceden de [Sentinel-2](https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2), una misión del programa europeo Copernicus. Sus satélites toman una imagen de cada lugar cada 5 días aproximadamente, con píxeles de 10 m en las bandas del rojo (`B04`) y del infrarrojo cercano (`B08`). Se utiliza el nivel de procesamiento L2A, que corrige el efecto de la atmósfera para obtener la reflectancia en la superficie.
+
+Las imágenes se distribuyen en **escenas**, cuadrados de unos 110 km de lado proyectados en el huso UTM que les corresponde. Riglos se sitúa en el huso 30, por lo que sus escenas están en `EPSG:32630` (WGS 84 / UTM 30N).
+
+Se descargan del catálogo [Earth Search](https://element84.com/earth-search/), que no requiere registro. El catálogo sigue el estándar [**STAC**](https://stacspec.org/) (*SpatioTemporal Asset Catalog*), que permite buscar imágenes por zona, fechas y otras propiedades mediante una dirección web, de forma similar al servicio WCS del @sec-raster-properties. La respuesta es un texto en formato JSON con una lista de escenas. Cada escena incluye sus propiedades (fecha, porcentaje de nubes, CRS...) y las direcciones web de sus bandas, sus *assets*.
+
+Cada banda es un archivo **COG** (*Cloud Optimized GeoTIFF*), un GeoTIFF organizado de forma que pueda leerse solo una parte del archivo a través de internet. Así, `rasterio` descarga únicamente los píxeles del área de estudio, y no la escena completa.
+
+## Programa
+
+Las operaciones se realizan con el programa `rasterio_operations.py`, dentro de la carpeta `python`. Mantiene la estructura de `rasterio_intro.py` y el modo de trabajo con llamadas a `breakpoint()` comentadas (ver @sec-raster-properties). Tras las constantes, define cuatro funciones auxiliares, una por tarea, que se llaman desde `main()`:
+
+- `search_scene()`: busca la escena menos nubosa de un mes.
+- `clip_ndvi()`: recorta las bandas del rojo y del infrarrojo cercano y calcula el NDVI.
+- `reproject_ndvi()`: reproyecta el NDVI a una malla común.
+- `save_raster()`: guarda una matriz como GeoTIFF.
+
+Las constantes definen los parámetros del análisis:
+
+- `YEAR` y `MONTHS`: año y meses de la serie. `range(1, 12)` genera los números del 1 al 11, de enero a noviembre.
+- `CRS_UTM30`: CRS de los resultados, `EPSG:25830` (ETRS89 / UTM 30N), el sistema oficial en la España peninsular.
+- `BUFFER`: anchura en metros del área de control alrededor del incendio.
+- `RESOLUTION`: tamaño en metros de los píxeles de los resultados.
+- `SPACING`: distancia en metros entre los puntos de muestreo.
+
+### Área de estudio {#sec-fire-study-area}
+
+Se descomenta la primera llamada a `breakpoint()` y se ejecuta el programa. Las primeras líneas de `main()` leen el perímetro del incendio, lo reproyectan a `CRS_UTM30` y definen el área de estudio:
+
+```python
+xmin, ymin, xmax, ymax = fire.buffer(BUFFER).total_bounds.round(-1)
+area = gpd.GeoSeries([box(xmin, ymin, xmax, ymax)], crs=CRS_UTM30)
+```
+
+1. `fire.buffer(BUFFER)` amplía el perímetro `BUFFER` metros hacia el exterior (ver @sec-spatial-rel).
+2. `total_bounds` devuelve los límites de la capa (`xmin`, `ymin`, `xmax`, `ymax`) como una matriz de NumPy.
+3. `round(-1)` redondea los límites a la decena. Con un número negativo, el redondeo se aplica a la izquierda de la coma: `-1` a las decenas, `-2` a las centenas. Así, los límites son múltiplos de `RESOLUTION` y encajan con los píxeles de 10 m.
+4. `box()`, de Shapely, crea un rectángulo con esos límites, que se guarda en una `GeoSeries` con su CRS.
+
+El rectángulo incluye el área quemada y una franja de control alrededor de ella. Se comprueba en el modo Pdb:
+
+```python
+ax = area.boundary.plot(color="blue")
+fire.boundary.plot(ax=ax, color="red")
+plt.show()
+area.total_bounds - fire.total_bounds
+```
+
+El mapa muestra el perímetro del incendio (en rojo) dentro del área de estudio (en azul). El programa queda en pausa hasta que se cierra la ventana del mapa. El parámetro `ax=ax` dibuja el incendio sobre el mismo mapa que el rectángulo.
+
+La última línea resta los límites de ambas capas. El resultado, cercano a `[-1500, -1500, 1500, 1500]`, es la distancia en metros entre el rectángulo y el incendio por el oeste, el sur, el este y el norte. Puede variar unos 5 m debido al redondeo.
+
+`fire_shape` es la unión de todos los polígonos del perímetro, creada con `union_all()` (ver @sec-spatial-rel).
+
+::: {.callout-note}
+
+La función `union_all()` devuelve un objeto de tipo `shapely.geometry.polygon.Polygon`. Aunque la capa vectorial con el incendio solo contiene una geometría (no hay nada que unir) este tipo de objeto se necesita como parámetro en la función `.within(fire_shape)`, que calcula los puntos dentro del perímetro del incendio.
+
+De lo contrario, GeoPandas intentaría comparar el punto 0 con la geometría 0, el punto 1 con la geometría 1 etcétera.
+
+:::
+
+### Buscar las imágenes
+
+Se vuelve a comentar la llamada anterior, se descomenta la segunda y se ejecuta el programa. El bucle `for` recorre los meses. Para cada uno, comprueba si ya existe el archivo con el NDVI de ese mes. Si no existe, lo calcula: la primera ejecución tarda unos minutos, mientras que las siguientes leen los archivos ya guardados en la carpeta `data/ndvi_riglos`, igual que en las funciones de descarga del @sec-download-data.
+
+::: {.callout-warning}
+
+Las llamadas a `breakpoint()` del interior del bucle solo detienen el programa cuando se calcula un mes nuevo. Para repetir la explicación, se elimina la carpeta `data/ndvi_riglos` o una de sus imágenes.
+
+:::
+
+La función `search_scene()` construye la dirección de la búsqueda con los parámetros en la propia dirección, como `_download_elevation()` en el @sec-raster-properties:
+
+- `bbox`: límites del área de estudio en longitud y latitud. El catálogo trabaja en `EPSG:4326`, por lo que el área se reproyecta antes.
+- `datetime`: intervalo de fechas, del primer día del mes al primer día del mes siguiente. El formato `{month:02d}` escribe el mes con dos cifras (`01`, `02`...).
+- `sortby`: ordena las escenas por su porcentaje de nubes, de menor a mayor.
+
+La respuesta se convierte en un diccionario con `json.load()` (ver [08_import_open.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/08_import_open.ipynb)), y la lista de escenas se encuentra en su clave `"features"`. Algunas escenas solo tienen datos en una parte de su cuadrado, ya que el satélite capta franjas que no coinciden con la cuadrícula de escenas. Por ello, la función recorre las escenas y devuelve la primera, la menos nubosa, cuya geometría contiene toda el área de estudio. `shape()`, de Shapely, convierte la geometría en formato GeoJSON en una geometría de Shapely. Si ninguna escena cubre el área, la función devuelve `None`, y la instrucción `continue` salta directamente al mes siguiente del bucle.
+
+Se comprueba en el modo Pdb:
+
+```python
+scene.keys()
+scene["properties"]["datetime"]
+scene["properties"]["proj:epsg"]
+scene["assets"]["red"]["href"]
+```
+
+`scene` es un diccionario. Sus propiedades incluyen la fecha y la hora de la imagen y el código EPSG de su CRS. La última línea devuelve la dirección web del archivo COG con la banda roja, que se abre con `rasterio` como cualquier archivo local.
+
+### Recortar las bandas y calcular el NDVI
+
+Se vuelve a comentar la llamada anterior, se descomenta la tercera y se ejecuta el programa. La función `clip_ndvi()` repite las mismas operaciones para las bandas `"red"` y `"nir"`. En primer lugar, abre la banda y la recorta:
+
+```python
+with rasterio.open(scene["assets"][name]["href"]) as src:
+    area_src = area.to_crs(src.crs)
+    clipped, clipped_transform = mask(src, area_src, crop=True)
+```
+
+1. El área de estudio se reproyecta al CRS de la imagen, ya que el vector y el ráster deben estar en el mismo CRS (ver @sec-raster-clip).
+2. `mask()` recibe el ráster abierto y las geometrías del recorte, y devuelve dos resultados: la matriz recortada y su nueva geotransformación. Con `crop=True`, solo se leen los píxeles del rectángulo que contiene el área.
+
+Después, convierte los valores de la banda en reflectancia:
+
+```python
+values = clipped[0].astype("float32")
+values[values == 0] = np.nan
+bands[name] = values * 0.0001 - 0.1
+```
+
+1. La matriz recortada tiene tres dimensiones: bandas, filas y columnas (ver @sec-rasters). `clipped[0]` selecciona la primera y única banda. El método `astype()` convierte sus valores de `uint16` a `float32`, ya que el resultado tendrá decimales (ver @sec-dtype).
+2. En estas imágenes, el valor `NoData` es `0`. `values == 0` compara cada píxel con 0 y devuelve una matriz de valores `True` y `False`. Al utilizarla entre corchetes, se seleccionan solo los píxeles con valor `True`, que reciben el valor `NaN`. Las operaciones con `NaN` devuelven `NaN`, por lo que estos píxeles se mantienen sin dato en los cálculos siguientes.
+3. Los valores guardados en el archivo son números enteros. Para obtener la reflectancia, entre 0 y 1, se multiplican por 0.0001 y se les resta 0.1, los valores de escala y desplazamiento que indica el proveedor de las imágenes.
+
+Las bandas se guardan en el diccionario `bands`, y el NDVI se calcula con la fórmula del apartado anterior:
+
+```python
+ndvi = (bands["nir"] - bands["red"]) / (bands["nir"] + bands["red"])
+```
+
+Al operar con matrices de NumPy, cada operación se aplica a todos los píxeles a la vez, sin necesidad de un bucle. Ambas matrices tienen la misma forma, por lo que cada píxel se combina con el que ocupa la misma posición en la otra banda. Se comprueba en el modo Pdb:
+
+```python
+ndvi.shape
+ndvi_transform
+ndvi_crs
+np.nanmin(ndvi), np.nanmax(ndvi)
+min(ndvi.flatten())
+```
+
+`ndvi_transform` tiene el tamaño de píxel de la imagen, 10 m, y el origen en la esquina superior izquierda del recorte. Las funciones `nanmin()` y `nanmax()` de NumPy calculan el mínimo y el máximo sin tener en cuenta los valores `NaN`: con los métodos `min()` y `max()` del @sec-raster-properties, el resultado sería `NaN`.
+
+::: {.callout-tip}
+
+Para obtener una máscara con la forma del incendio, se utilizaría el perímetro en lugar del rectángulo: `mask(src, fire.to_crs(src.crs), crop=True)`. Los píxeles exteriores al perímetro tendrían el valor `NoData`.
+
+:::
+
+### Reproyectar a una malla común
+
+Se vuelve a comentar la llamada anterior, se descomenta la cuarta y se ejecuta el programa. La función `reproject_ndvi()` reproyecta el NDVI de `EPSG:32630` a `CRS_UTM30`. En esta zona, las coordenadas de ambos sistemas difieren menos de un metro, pero la reproyección es necesaria igualmente por dos motivos:
+
+- Los resultados se guardan en el CRS oficial, el mismo del perímetro del incendio y de la mayoría de capas de los organismos públicos en España.
+- Todos los meses comparten exactamente la misma malla, aunque procedan de escenas distintas, cuyos píxeles no tienen por qué estar alineados. Esto garantiza que cada fila y columna corresponda al mismo lugar en toda la serie.
+
+En primer lugar, se define la malla de destino a partir del área de estudio:
+
+```python
+dst_transform = from_origin(xmin, ymax, RESOLUTION, RESOLUTION)
+width = int((xmax - xmin) / RESOLUTION)
+height = int((ymax - ymin) / RESOLUTION)
+dst_ndvi = np.full((height, width), np.nan, dtype="float32")
+```
+
+1. `from_origin()` crea la geotransformación a partir de la esquina superior izquierda (`xmin`, `ymax`) y del tamaño del píxel en `x` y en `y`. El tamaño se indica en positivo, y la función asigna el signo negativo al de `y` (ver @sec-rasters).
+2. El número de columnas y filas es el ancho y el alto del área dividido entre el tamaño del píxel. Como los límites del área de estudio se redondearon a la decena (ver @sec-fire-study-area), la división es exacta, por ejemplo `312.0`, e `int()` solo la convierte en el número entero `312`. Sin ese redondeo, `int()` eliminaría los decimales y la malla no cubriría toda el área.
+3. `np.full()` crea una matriz de esas dimensiones con todos sus valores igual a `NaN`. Es la matriz de destino, que recibirá los nuevos valores.
+
+Después, la función `reproject()` del módulo `rasterio.warp` rellena la matriz de destino. Sus parámetros describen el origen (`src_`) y el destino (`dst_`): la matriz, la geotransformación, el CRS y el valor NoData de cada uno. El parámetro `resampling` define el método de remuestreo. Se utiliza el bilineal, ya que el NDVI es una variable continua (ver @sec-reproject-resampling).
+
+Por último, la función `save_raster()` guarda el resultado como GeoTIFF. Se utiliza `rasterio.open()` en modo escritura (`"w"`, de *write*), como `open()` con los archivos de texto. En este modo, la función recibe los mismos metadatos que componían el perfil del ráster en el @sec-raster-properties: formato, dimensiones, número de bandas, tipo de dato, CRS, geotransformación y valor `NoData`. El método `write()` escribe la matriz en la banda 1. Se comprueba en el modo Pdb:
+
+```python
+ndvi.shape, ndvi_utm.shape
+ndvi_transform
+utm_transform
+```
+
+Las dimensiones y las geotransformaciones son muy parecidas, ya que el tamaño de píxel es el mismo y los dos CRS casi coinciden, pero los valores de los píxeles se han recalculado mediante remuestreo.
+
+### Malla de puntos de muestreo
+
+Se vuelve a comentar la llamada anterior, se descomenta la quinta y se ejecuta el programa. El NDVI de cada zona se muestrea con una malla de puntos regular, separados `SPACING` metros:
+
+1. Dos bucles `for` anidados recorren las coordenadas `x` e `y` del área de estudio. `range()` admite un tercer valor, el paso entre números consecutivos (ver [05_loops.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/05_loops.ipynb)). El primer punto se desplaza medio paso (`SPACING // 2`) para que la malla quede centrada.
+2. `gpd.points_from_xy()` crea los puntos a partir de las listas de coordenadas, que se guardan en un `GeoDataFrame` con su CRS.
+3. Todos los puntos reciben inicialmente el valor `"control"` en la columna `zone`. Después, los que se encuentran dentro del perímetro (`within()`, ver @sec-spatial-rel) cambian su valor a `"fire"`.
+
+La separación regular garantiza que todo el área esté representada por igual, y que el número de puntos de cada zona sea proporcional a su superficie. Se comprueba en el modo Pdb:
+
+```python
+len(points)
+points.head()
+points["zone"].value_counts(normalize=True)
+```
+
+### Extraer los valores del NDVI
+
+Se vuelve a comentar la llamada anterior, se descomenta la sexta y se ejecuta el programa. Para cada mes, se abre el GeoTIFF del NDVI y se extrae su valor bajo cada punto:
+
+```python
+coords = list(zip(points.geometry.x, points.geometry.y))
+for date, ndvi_path in ndvi_paths.items():
+    with rasterio.open(ndvi_path) as src:
+        points[date] = [value[0] for value in src.sample(coords)]
+```
+
+1. `coords` es una lista de tuplas con las coordenadas `x` e `y` de cada punto. Los atributos `x` e `y` de la columna `geometry` contienen las coordenadas de todos los puntos, y `zip()` las une por parejas.
+2. El diccionario `ndvi_paths`, creado en el primer bucle, guarda la ruta del GeoTIFF de cada mes. Su método `items()` devuelve las parejas de clave y valor (ver [06_dictionaries.ipynb](https://github.com/CristianICS/intro_python/blob/main/notebooks/06_dictionaries.ipynb)).
+3. El método `sample()` recibe la lista de coordenadas y devuelve, para cada punto, una matriz con el valor de cada banda del ráster. El ráster tiene una sola banda, por lo que se selecciona el primer valor con `value[0]`. La comprensión de listas guarda todos los valores en una nueva columna, cuyo nombre es la fecha del mes (`"2026-01"`, `"2026-02"`...).
+
+No es necesario reproyectar los puntos, ya que están en el mismo CRS que los rásteres. Se comprueba el resultado en el modo Pdb, mostrando el formato de las coordenadas con el que se realiza la extracción, un extracto del `GeoDataFrame` final, y la media de los puntos en febrero y de los puntos sobre el incendio un mes después de su extinción:
+
+```python
+coords[:3]
+points.head()
+points["2026-02"].mean()
+points.query("zone == 'fire'")["2026-09"].mean()
+```
+
+### Serie de NDVI
+
+Se vuelve a comentar la llamada anterior, se descomenta la séptima y se ejecuta el programa. La media de cada mes en cada zona se calcula con `groupby()` (ver @sec-spatial-rel):
+
+```python
+series = points.groupby("zone")[list(ndvi_paths)].mean()
+```
+
+`list(ndvi_paths)` devuelve las claves del diccionario, los nombres de las columnas de cada mes. El resultado tiene una fila por zona y una columna por mes. Los valores `NaN` se ignoran al calcular la media. Se comprueba en el modo Pdb:
+
+```python
+series.round(2)
+series.loc["fire"] - series.loc["control"]
+```
+
+La última línea calcula la diferencia entre el área quemada y el área de control en cada mes. Antes del incendio, ambas series siguen una evolución similar, determinada por el ciclo anual de la vegetación. Tras el incendio, el NDVI del área quemada desciende bruscamente, mientras que el del área de control mantiene su evolución estacional. Por ello, la diferencia entre ambas zonas aproxima el efecto del incendio, al descontar las variaciones que afectan a todo el área, como la sequía del verano.
+
+### Mapa final y exportación
+
+Se vuelve a comentar la última llamada a `breakpoint()` y se ejecuta el programa. Se abre una ventana con tres gráficos:
+
+- Los dos primeros muestran el NDVI del primer y del último mes de la serie, con el perímetro del incendio. Se dibujan con `imshow()` y el parámetro `extent`, como en el @sec-raster-properties. La paleta `"RdYlGn"` asigna el rojo a los valores bajos y el verde a los altos, y los parámetros `vmin` y `vmax` fijan los mismos límites de color en ambos mapas, para que sean comparables. El primer mapa incluye los puntos de muestreo de cada zona.
+- El tercero muestra la serie de NDVI de cada zona. El método `plot()` de pandas dibuja una línea por columna, por lo que la tabla se transpone antes con `.T`: las filas pasan a ser columnas, y cada zona, una línea.
+
+Por último, los puntos con los valores del NDVI se exportan a `ndvi_riglos.gpkg`, en la carpeta `python/outputs`, para consultarlos en un SIG.
+
+::: {.callout-note}
+
+El resultado tiene algunas limitaciones, habituales en este tipo de análisis:
+
+- El porcentaje de nubes se refiere a toda la escena, no al área de estudio. Una escena poco nubosa puede tener nubes justo sobre el incendio. Las imágenes L2A incluyen una banda de clasificación (`scl`) que permite eliminar los píxeles con nubes y sombras.
+- En invierno, el sol está más bajo y las sombras del relieve son más extensas, lo que altera el NDVI en las laderas orientadas al norte.
+- Los puntos cercanos al perímetro pueden ocupar píxeles con una parte quemada y otra no. Además, el área de control puede incluir usos del suelo distintos a los del área quemada, como cultivos o zonas urbanas.
+- El perímetro del incendio utilizado no es el oficial, es un recorte que deja fuera las zonas afectadas por el incendio por el norte y el oeste del perímetro de ejemplo.
+
+:::
