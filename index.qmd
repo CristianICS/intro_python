@@ -45,22 +45,38 @@ Durante las clases, se realizarán pequeños ejercicios de refuerzo que no forma
 
 ## Evaluación
 
-El bloque de programación con Python se evaluará, tanto en la convocatoria continua como en la global, mediante:
+El bloque de programación con Python se evaluará, tanto en la evaluación continua como en la convocatoria global, mediante:
 
-- Examen (60%): preguntas sobre los contenidos del módulo.
-- Práctica (40%): preguntas sobre un ejercicio, que deberá resolverse previamente. La prueba durará un máximo de 5 minutos. Se proporcionará una plantilla con varios ejercicios, de los que el alumnado elegirá uno para resolver.
+- Examen (60%): preguntas sobre los contenidos del bloque.
+- Práctica (40%): ejercicio práctico relacionado con dos programas vistos en clase.
 
-Se permitirá el uso de modelos de lenguaje generativo para resolver el ejercicio de la prueba oral. La evaluación tendrá en cuenta tanto la resolución del ejercicio como las respuestas del alumnado a las preguntas del profesor. Se valorará la capacidad para:
+### Examen
+
+Preguntas cortas acerca de los contenidos teóricos trabajados en clase.
+
+Se valorará:
 
 - Conocer las principales características del lenguaje Python
 - Utilizar correctamente la terminología de programación y de los entornos de desarrollo
-- Identificar las estructuras de control necesarias para diseñar un código
+- Identificar las estructuras de control necesarias para diseñar un programa (`if`, `else` y bucles)
 - Conocer las principales librerías de análisis espacial en Python y las estructuras de datos a las que están destinadas
-- Utilizar entornos de desarrollo para escribir y ejecutar código
-- Utilizar librerías para el tratamiento y gestión de datos, como `numpy` y `pandas`
-- Proponer diferentes soluciones a un problema
+- Conocer los entornos de desarrollo para escribir y ejecutar código vistos en clase
+- Manejar las librerías para el tratamiento y gestión de datos, como `numpy` y `pandas`
 
-Los horarios disponibles para realizar la práctica se colgarán dentro del curso de Moodle cuando se acerque la fecha, todavía a definir.
+### Práctica
+
+Deberán modificarse dos de los programas trabajados en clase, siguiendo las instrucciones proporcionadas. Se entregarán solamente los archivos con extensión `.py` modificados, con el nombre exacto que aparece en el enunciado.
+
+La evaluación se realizará en función de:
+
+- los resultados del programa;
+- el cumplimiento de las recomendaciones de la PEP 8;
+- la facilidad de lectura del código;
+- que el código sea autoexplicativo, con pocos comentarios (en español o en inglés);
+- que incluya únicamente las líneas necesarias para completar el ejercicio;
+- el programa debe ejecutarse completo y sin errores.
+
+Se permite el uso de modelos de lenguaje generativos para resolver el ejercicio.
 
 ## Referencias y materiales
 
