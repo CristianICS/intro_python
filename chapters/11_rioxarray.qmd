@@ -1,0 +1,167 @@
+# Introducción a rioxarray {#sec-rioxarray}
+
+En los capítulos anteriores, los rásteres se manejan con `rasterio`: cada imagen se lee como una matriz de NumPy, y su CRS y su geotransformación se guardan en variables separadas. En el @sec-raster-ops, la serie de NDVI de Riglos requiere un bucle para recorrer los meses, un GeoTIFF por mes y un diccionario para asociar cada archivo a su fecha. El paquete `rioxarray` simplifica este tipo de trabajo. En este capítulo se presentan sus conceptos clave y sus ventajas.
+
+## xarray: matrices con etiquetas
+
+`rioxarray` se basa en otro paquete, `xarray`, que añade **etiquetas** a las matrices de NumPy. Su objeto principal, el `DataArray`, reúne:
+
+- Los **valores**: la matriz de NumPy con los píxeles.
+- Las **dimensiones**: el nombre de cada eje (`band`, `y`, `x`), en lugar de su número (0, 1, 2).
+- Las **coordenadas**: el valor de cada posición en cada dimensión. En `x` e `y`, las coordenadas del centro de cada columna y fila de píxeles; en una dimensión `time`, la fecha de cada imagen.
+- Los **atributos**: metadatos como las unidades o el valor `NoData`.
+
+Gracias a las coordenadas, los datos se seleccionan por su significado y no por su posición: el píxel más próximo a un punto, en lugar de la fila 120 y la columna 85, o la imagen de julio, en lugar de la séptima matriz de una lista. Un `Dataset` agrupa varios `DataArray` que comparten coordenadas, como las bandas roja e infrarroja de una misma escena.
+
+## rioxarray: la parte espacial
+
+`xarray` no conoce el CRS ni la geotransformación. `rioxarray` los incorpora mediante el **accesor** `.rio`: un conjunto de métodos espaciales disponibles en cualquier `DataArray` tras importar el paquete. Internamente utiliza `rasterio`, por lo que los conceptos de los capítulos anteriores siguen siendo válidos.
+
+La siguiente tabla compara las operaciones del @sec-raster-ops con su equivalente en `rioxarray`, para un `DataArray` llamado `ndvi`:
+
+| Operación | `rasterio` | `rioxarray` |
+|---|---|---|
+| Abrir un ráster | `rasterio.open()` y `read()` | `rioxarray.open_rasterio()` |
+| Convertir `NoData` en `NaN` | `values[values == 0] = np.nan` | `open_rasterio(..., masked=True)` |
+| Consultar CRS y geotransformación | `src.crs`, `src.transform` | `ndvi.rio.crs`, `ndvi.rio.transform()` |
+| Recortar con un polígono | `mask(src, geometrias, crop=True)` | `ndvi.rio.clip(geometrias, crs)` |
+| Reproyectar a la malla de otro ráster | `from_origin()`, `np.full()` y `reproject()` | `ndvi.rio.reproject(referencia)` |
+| Extraer el valor en un punto | `src.sample(coords)` | `ndvi.sel(x=..., y=..., method="nearest")` |
+| Guardar como GeoTIFF | `rasterio.open(..., "w")` y `write()` | `ndvi.rio.to_raster()` |
+
+La principal ventaja es que los metadatos viajan con los datos. Tras un recorte o una reproyección, el CRS, la geotransformación y las coordenadas se actualizan automáticamente, sin necesidad de guardarlos en variables aparte.
+
+### Recortar las bandas y calcular el NDVI
+
+El siguiente bloque sustituye a la función `clip_ndvi()` de `rasterio_operations.py`. Utiliza las mismas variables del programa: `scene`, la escena devuelta por `search_scene()`, y `area`, el área de estudio.
+
+```python
+import rioxarray
+
+bands = {}
+for name in ["red", "nir"]:
+    band = rioxarray.open_rasterio(scene["assets"][name]["href"], masked=True)
+    band = band.rio.clip(area, area.crs, from_disk=True)
+    bands[name] = band.squeeze("band", drop=True) * 0.0001 - 0.1
+
+ndvi = (bands["nir"] - bands["red"]) / (bands["nir"] + bands["red"])
+```
+
+1. `open_rasterio()` abre la banda sin leer sus píxeles. Con `masked=True`, los píxeles con el valor `NoData` del archivo (`0`) se convierten en `NaN`, y los valores, en números decimales. Sustituye a `astype("float32")` y a `values[values == 0] = np.nan`.
+2. `rio.clip()` recibe las geometrías y su CRS, y las reproyecta por sí mismo al CRS del ráster. Como `mask()` con `crop=True`, aplica la máscara y reduce la extensión. Con `from_disk=True`, solo se leen del archivo los píxeles del recorte; sin este parámetro, se descargaría la escena completa.
+3. `squeeze("band", drop=True)` elimina la dimensión `band`, que solo tiene un elemento. Equivale a `clipped[0]`.
+4. La fórmula del NDVI es la misma. El resultado es un `DataArray` que conserva las coordenadas y el CRS, por lo que no es necesario devolver la geotransformación por separado. Se comprueba con:
+
+```python
+ndvi
+ndvi.rio.crs
+ndvi.rio.transform()
+```
+
+### Reproyectar y guardar
+
+El siguiente bloque sustituye a las funciones `reproject_ndvi()` y `save_raster()`. Utiliza los límites del área de estudio (`xmin`, `ymin`, `xmax`, `ymax`) y la ruta del archivo de cada mes (`ndvi_path`):
+
+```python
+from rasterio.enums import Resampling
+from rasterio.transform import from_origin
+
+width = int((xmax - xmin) / RESOLUTION)
+height = int((ymax - ymin) / RESOLUTION)
+ndvi_utm = ndvi.rio.reproject(
+    CRS_UTM30,
+    shape=(height, width),
+    transform=from_origin(xmin, ymax, RESOLUTION, RESOLUTION),
+    resampling=Resampling.bilinear,
+)
+ndvi_utm.rio.to_raster(ndvi_path)
+```
+
+1. `rio.reproject()` recibe el CRS de destino y, de forma opcional, la malla: sus dimensiones (`shape`) y su geotransformación (`transform`), calculadas igual que en el @sec-raster-ops. No es necesario crear la matriz de destino con `np.full()` ni indicar el CRS, la geotransformación y el valor `NoData` de origen, ya que se encuentran en el propio `DataArray`.
+2. `rio.to_raster()` guarda el resultado como GeoTIFF. Los metadatos (CRS, geotransformación, tipo de dato y valor `NoData`) se toman del objeto, sin escribirlos uno a uno.
+
+## Series temporales: el cubo de datos
+
+Si varias imágenes comparten la misma malla, pueden apilarse en un único `DataArray` con las dimensiones `time`, `y` y `x`. Este objeto se denomina **cubo de datos** (*data cube*): cada capa es una fecha y cada columna vertical, la serie temporal de un píxel. La función `xr.concat()` apila los rásteres de cada mes a lo largo de una nueva dimensión `time`. Para que el resultado sea correcto, **todos deben compartir la misma malla**, como se consigue con la reproyección del @sec-reproject-resampling.
+
+### Crear el cubo
+
+El siguiente bloque abre los GeoTIFF mensuales guardados en `data/ndvi_riglos`, a partir del diccionario `ndvi_paths` del programa, y los apila:
+
+```python
+import pandas as pd
+import xarray as xr
+
+months = []
+for ndvi_path in ndvi_paths.values():
+    month = rioxarray.open_rasterio(ndvi_path, masked=True)
+    months.append(month.squeeze("band", drop=True))
+
+cube = xr.concat(months, dim="time")
+cube = cube.assign_coords(time=pd.to_datetime(list(ndvi_paths)))
+```
+
+1. La lista `months` contiene un `DataArray` por mes, con las dimensiones `y` y `x`.
+2. `xr.concat()` los apila a lo largo de la nueva dimensión `time`.
+3. `assign_coords()` asigna a cada posición de `time` su fecha. `pd.to_datetime()` convierte las claves del diccionario (`"2026-01"`, `"2026-02"`...) en fechas, que permiten seleccionar y agrupar por meses o estaciones.
+
+Con la serie de Riglos en forma de cubo, las preguntas habituales se responden sin bucles:
+
+- **Imagen de una fecha**: `cube.sel(time="2026-07")` selecciona el NDVI de julio por su fecha.
+- **Resumen temporal**: `cube.mean(dim="time")` calcula el mapa del NDVI medio del año, y `cube.max(dim="time")`, el del máximo de cada píxel.
+- **Resumen espacial**: `cube.mean(dim=["x", "y"])` calcula el NDVI medio del área en cada mes.
+- **Agrupación por periodos**: `cube.groupby("time.season").mean()` calcula la media de cada estación del año.
+
+### Extraer los valores en los puntos
+
+El siguiente bloque sustituye al bucle de extracción del @sec-raster-ops. Obtiene el NDVI de todos los meses bajo los puntos de muestreo (`points`) en una sola operación:
+
+```python
+xs = xr.DataArray(points.geometry.x.values, dims="point")
+ys = xr.DataArray(points.geometry.y.values, dims="point")
+samples = cube.sel(x=xs, y=ys, method="nearest")
+
+for date, month_values in zip(ndvi_paths, samples):
+    points[date] = month_values.values
+```
+
+1. Las coordenadas `x` e `y` de los puntos se convierten en dos `DataArray` que comparten la dimensión `point`. Así, `sel()` selecciona los píxeles por parejas de coordenadas (punto 1, punto 2...), y no todas las combinaciones posibles entre las `x` y las `y`.
+2. `method="nearest"` selecciona el píxel cuyo centro está más próximo a cada punto, es decir, el píxel que lo contiene.
+3. `samples` tiene las dimensiones `time` y `point`: una fila por mes y una columna por punto. El bucle recorre los meses y guarda sus valores en una nueva columna de `points`, como en el programa original. La serie de cada zona se calcula después con `groupby()`, sin cambios.
+
+### Serie de cada zona a partir de todos los píxeles
+
+Con el cubo, la serie de cada zona también puede calcularse con todos los píxeles, sin malla de puntos:
+
+```python
+fire_pixels = cube.rio.clip(fire.geometry)
+control_pixels = cube.rio.clip(fire.geometry, invert=True)
+fire_series = fire_pixels.mean(dim=["x", "y"])
+control_series = control_pixels.mean(dim=["x", "y"])
+```
+
+`rio.clip()` se aplica a todos los meses a la vez. Con `invert=True`, se enmascaran los píxeles del interior del perímetro y se conservan los del área de control. La media sobre `x` e `y` devuelve un valor por mes. El resultado es similar, pero no idéntico, al obtenido con los puntos, ya que se utilizan todos los píxeles y no una muestra cada 250 m.
+
+### Mapas
+
+`xarray` dibuja los `DataArray` con Matplotlib, utilizando sus coordenadas para los ejes:
+
+```python
+cube.isel(time=[0, -1]).plot(col="time", cmap="RdYlGn", vmin=-0.2, vmax=0.8)
+plt.show()
+```
+
+`isel()` selecciona por posición, en lugar de por coordenada: `0` es el primer mes y `-1`, el último. Con `col="time"`, se dibuja un mapa por fecha, uno junto a otro y con una leyenda común. No es necesario calcular el parámetro `extent` de `imshow()`, ya que las coordenadas de los píxeles forman parte del objeto.
+
+Las operaciones entre matrices también se aplican a todo el cubo a la vez. Por ejemplo, la fórmula del NDVI con las bandas roja e infrarroja de toda la serie devuelve el NDVI de todos los meses en una sola línea.
+
+## Eficiencia con rásteres grandes
+
+`rioxarray` incorpora dos mecanismos que reducen el tiempo y la memoria necesarios:
+
+- **Lectura diferida** (*lazy loading*): al abrir un ráster solo se leen sus metadatos. Los píxeles se leen cuando se necesitan, y solo los de la zona seleccionada. Con archivos COG en internet, como las escenas de Sentinel-2, se descarga únicamente el área de estudio.
+- **Procesamiento por bloques** (*chunks*): con el parámetro `chunks` de `open_rasterio()`, el ráster se divide en bloques que se procesan de uno en uno, o en paralelo. Así es posible trabajar con rásteres más grandes que la memoria del ordenador, como un modelo digital de elevaciones de toda la península o una serie de varios años. Esta opción requiere el paquete `dask`, que no está incluido en el entorno del curso.
+
+## ¿rasterio o rioxarray?
+
+Ambos paquetes son compatibles y pueden combinarse en un mismo programa. `rasterio` resulta adecuado para operaciones sobre una sola imagen y para un control detallado de la lectura y la escritura. `rioxarray` es preferible cuando se trabaja con varias imágenes de la misma zona, especialmente con series temporales, o con rásteres de gran tamaño.
