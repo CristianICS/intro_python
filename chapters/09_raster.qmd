@@ -10,7 +10,7 @@ En Python, dos de los paquetes más utilizados para trabajar con este tipo de da
 
 Un ráster espacial solo se diferencia de una fotografía digital en la información espacial que lo acompaña, y que lo conecta con su localización en el terreno. Esta información incluye el sistema de coordenadas de referencia (CRS, por sus siglas en inglés), la geotransformación, la extensión, el tamaño de celda y el número de filas y columnas. Todos estos elementos pueden consultarse con el paquete `rasterio`.
 
-### Sistema de coordenadas (CRS)
+### Sistema de coordenadas (CRS) {#sec-reproject}
 
 La matriz de datos que compone un ráster es un rectángulo de filas y columnas. Por sí sola, no tiene ninguna posición en el terreno: es el sistema de coordenadas, junto con la geotransformación (ver el siguiente apartado), el que la sitúa sobre él. Al cambiar el CRS de un ráster (reproyectarlo), se crea una nueva matriz ajustada al nuevo sistema y los valores de los píxeles se recalculan (remuestreo).
 
@@ -207,7 +207,7 @@ src.nodata
 - `src.dtypes` es una tupla con el tipo de dato de cada banda. `int16` es suficiente para guardar altitudes en metros sin decimales (ver @sec-dtype).
 - `src.nodata` es el valor NoData del ráster.
 
-En este ráster, `src.nodata` devuelve `None`: el archivo no define ningún valor NoData. El mar y los territorios fuera de la cobertura del IGN (como Portugal o Francia) tienen el valor `0`, que no puede diferenciarse de una altitud real de 0 m. Habrá que tenerlo en cuenta al calcular estadísticas.
+En este ráster, `src.nodata` devuelve `None`: el archivo no define ningún valor `NoData`. El mar y los territorios fuera de la cobertura del IGN (como Portugal o Francia) tienen el valor `0`, que no puede diferenciarse de una altitud real de 0 m. Habrá que tenerlo en cuenta al calcular estadísticas.
 
 ### Leer los valores de los píxeles
 
